@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Publicación - Evently</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        :root {
+            --primary-color: #00d4ff;
+            --primary-hover: #00b8e6;
+            --secondary-color: #00a8cc;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --background-color: #1a1a1a;
+            --card-background: #2a2a2a;
+            --dark-gray: #333333;
+            --medium-gray: #666666;
+            --light-gray: #999999;
+            --black: #000000;
+            --white: #ffffff;
+            --success-color: #51cf66;
+            --error-color: #ff6b6b;
+            --warning-color: #ffd43b;
+            --border-color: #404040;
+            --shadow-color: rgba(0, 212, 255, 0.3);
+            --like-color: #ff6b6b;
+            --comment-background: rgba(0, 212, 255, 0.05);
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--background-color);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .publication-container {
+            padding: 0 30px 30px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .container {
+            background: rgba(34, 34, 34, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--primary-color);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.03), transparent);
+            transition: left 0.8s;
+        }
+
+        .container:hover::before {
+            left: 100%;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            color: var(--black);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 18px 18px 0 0;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .back-btn {
+            background: rgba(0, 0, 0, 0.2);
+            color: var(--black);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .back-btn:hover {
+            background: rgba(0, 0, 0, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .publication-content {
+            padding: 30px;
+        }
+
+        .publication-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .author-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.2rem;
+            overflow: hidden;
+        }
+
+        .author-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .author-info h3 {
+            margin: 0 0 5px;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .author-info .date {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .publication-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-icon {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            border: 2px solid var(--primary-color);
+            border-radius: 25px;
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--black);
+            font-weight: 600;
+        }
+
+        .btn-icon:hover {
+            background: linear-gradient(135deg, var(--primary-hover), var(--primary-color));
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.4);
+        }
+
+        .event-info {
+            background: rgba(0, 212, 255, 0.1);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .event-info h4 {
+            margin: 0 0 5px;
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .event-info .event-date {
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .publication-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--text-primary);
+            margin-bottom: 25px;
+            white-space: pre-wrap;
+        }
+
+        .publication-images {
+            margin-bottom: 25px;
+        }
+
+        .images-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .image-item {
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .image-item:hover {
+            transform: scale(1.02);
+        }
+
+        .image-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .interaction-bar {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px 0;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .like-btn {
+            background: none;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 10px 20px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .like-btn.liked {
+            background: var(--primary-color);
+            color: var(--black);
+        }
+
+        .like-btn:hover {
+            background: var(--primary-color);
+            color: var(--black);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.4);
+        }
+
+        .like-count {
+            font-weight: 600;
+        }
+
+        .comments-section {
+            margin-top: 30px;
+        }
+
+        .comments-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .comment-form {
+            background: rgba(0, 212, 255, 0.05);
+            border: 2px solid rgba(0, 212, 255, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .comment-textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 15px;
+            border: 2px solid var(--medium-gray);
+            border-radius: 10px;
+            background: var(--black);
+            color: var(--white);
+            font-size: 1rem;
+            resize: vertical;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+
+        .comment-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+
+        .comment-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .char-counter {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .char-counter.warning {
+            color: var(--warning-color);
+        }
+
+        .char-counter.error {
+            color: var(--error-color);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            color: var(--black);
+            border: 2px solid var(--primary-color);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--primary-hover), var(--primary-color));
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--medium-gray);
+            color: var(--white);
+            border: 2px solid var(--medium-gray);
+        }
+
+        .btn-secondary:hover {
+            background: var(--light-gray);
+            border-color: var(--light-gray);
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .comments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .comment {
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .comment:hover {
+            background: rgba(0, 212, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .comment-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .comment-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            overflow: hidden;
+        }
+
+        .comment-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .comment-author {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .comment-date {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-left: auto;
+        }
+
+        .comment-content {
+            margin-bottom: 15px;
+            line-height: 1.5;
+            color: var(--text-primary);
+        }
+
+        .comment-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .comment-edit-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .comment-edit-btn, .comment-delete-btn {
+            background: none;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 6px 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+        }
+
+        .comment-edit-btn:hover {
+            background: var(--primary-color);
+            color: var(--black);
+            transform: translateY(-1px);
+        }
+
+        .comment-delete-btn {
+            border-color: var(--error-color);
+            color: var(--error-color);
+        }
+
+        .comment-delete-btn:hover {
+            background: var(--error-color);
+            color: var(--white);
+            transform: translateY(-1px);
+        }
+
+        .comment-like-btn {
+            background: none;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .comment-like-btn.liked {
+            background: var(--primary-color);
+            color: var(--black);
+        }
+
+        .comment-like-btn:hover {
+            background: var(--primary-color);
+            color: var(--black);
+            transform: translateY(-1px);
+        }
+
+        /* Modal para editar */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, var(--dark-gray) 0%, #2a2a2a 100%);
+            border: 2px solid var(--primary-color);
+            margin: 15% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0, 212, 255, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .modal-title {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 0;
+            text-shadow: 0 2px 4px rgba(0, 212, 255, 0.3);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .modal-textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid var(--medium-gray);
+            border-radius: 10px;
+            background: var(--black);
+            color: var(--white);
+            resize: vertical;
+            font-family: inherit;
+            font-size: 1rem;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+        }
+
+        .modal-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--error-color), #e53e3e);
+            color: var(--white);
+            border: 2px solid var(--error-color);
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #e53e3e, var(--error-color));
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 68, 68, 0.4);
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, var(--success-color), #40c057);
+            border: 2px solid var(--success-color);
+            color: var(--black);
+        }
+
+        .alert-error {
+            background: linear-gradient(135deg, var(--error-color), #e53e3e);
+            border: 2px solid var(--error-color);
+            color: var(--white);
+        }
+
+        /* Image modal */
+        .image-modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+        }
+
+        .image-modal-content {
+            display: block;
+            margin: auto;
+            max-width: 90%;
+            max-height: 90%;
+            margin-top: 5%;
+        }
+
+        .image-modal .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: var(--primary-color);
+            font-size: 2rem;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid var(--primary-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .image-modal .close-btn:hover {
+            background: var(--primary-color);
+            color: var(--black);
+            transform: scale(1.1);
+        }
+
+        @media (max-width: 768px) {
+            .publication-container {
+                padding: 0 15px 15px;
+            }
+
+            .container {
+                margin: 0;
+                border-radius: 15px;
+                min-height: auto;
+            }
+
+            .publication-content {
+                padding: 20px;
+            }
+
+            .publication-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .publication-actions {
+                margin-left: 0;
+                width: 100%;
+                justify-content: flex-end;
+            }
+
+            .interaction-bar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .images-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+                padding: 20px;
+            }
+
+            .event-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body class="publicacion-page">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <div class="logo-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <h1 class="logo-text">EVENTLY</h1>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="/feed" class="nav-item">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="/buscador" class="nav-item">
+                <i class="fas fa-search"></i>
+                <span>Buscador</span>
+            </a>
+            <a href="/mensajeria" class="nav-item">
+                <i class="fas fa-comments"></i>
+                <span>Mensajería</span>
+            </a>
+            <a href="/perfil" class="nav-item">
+                <i class="fas fa-user"></i>
+                <span>Perfil</span>
+            </a>
+            <a th:if="${usuario != null and usuario.admin}" href="/admin" class="nav-item admin">
+                <i class="fas fa-cog"></i>
+                <span>Administración</span>
+            </a>
+            <a href="/logout" class="nav-item logout">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Cerrar Sesión</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header del contenido principal -->
+        <div class="content-header">
+            <h2 class="content-title">
+                <i class="fas fa-file-alt"></i>
+                Publicación
+            </h2>
+            <div class="content-actions">
+                <a href="/feed" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Volver al Feed
+                </a>
+            </div>
+        </div>
+
+        <div class="publication-container">
+            <div class="container">
+
+        <!-- Alert Messages -->
+        <div id="alertContainer"></div>
+
+        <!-- Publication Content -->
+        <div class="publication-content">
+            <!-- Publication Header -->
+            <div class="publication-header">
+                <div class="author-avatar" th:if="${autor.fotoId != null and autor.fotoId > 0}">
+                    <img th:src="@{'/imagen/' + ${autor.fotoId}}" th:alt="${autor.fullname}" />
+                </div>
+                <div class="author-avatar" th:if="${autor.fotoId == null or autor.fotoId <= 0}" 
+                     th:text="${#strings.substring(autor.fullname, 0, 1).toUpperCase()}">A</div>
+                
+                <div class="author-info">
+                    <h3 th:text="${autor.fullname}">Nombre del Autor</h3>
+                    <div class="date" th:text="${#dates.format(publicacion.getfcreacion(), 'dd/MM/yyyy HH:mm')}">Fecha</div>
+                </div>
+
+                <div class="publication-actions" th:if="${puedeEditar}">
+                    <button class="btn-icon" onclick="openEditModal()" title="Editar publicación">
+                        ✏️
+                    </button>
+                </div>
+            </div>
+
+            <!-- Event Info -->
+            <div class="event-info">
+                <h4>📅 <span th:text="${evento.nombre}">Nombre del Evento</span></h4>
+                <div class="event-date" th:text="${#dates.format(evento.fecha, 'dd/MM/yyyy HH:mm')}">Fecha del evento</div>
+            </div>
+
+            <!-- Publication Text -->
+            <div class="publication-text" th:text="${publicacion.contenido}">
+                Contenido de la publicación...
+            </div>
+
+            <!-- Publication Images -->
+            <div class="publication-images" th:if="${!#lists.isEmpty(imagenesIds)}">
+                <div class="images-grid">
+                    <div class="image-item" th:each="imagenId : ${imagenesIds}" onclick="openImageModal(this)">
+                        <img th:src="@{'/imagen/' + ${imagenId}}" alt="Imagen de la publicación" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interaction Bar -->
+            <div class="interaction-bar">
+                <button class="like-btn" th:classappend="${usuarioHaDadoLike} ? 'liked' : ''" onclick="toggleLike()">
+                    <span class="like-icon">❤️</span>
+                    <span class="like-count" th:text="${totalLikes}">0</span>
+                    <span>Me gusta</span>
+                </button>
+            </div>
+
+            <!-- Comments Section -->
+            <div class="comments-section">
+                <h3 class="comments-title">💬 Comentarios</h3>
+
+                <!-- Comment Form -->
+                <div class="comment-form">
+                    <textarea id="commentTextarea" class="comment-textarea" 
+                              placeholder="Escribe un comentario..." maxlength="500"></textarea>
+                    <div class="comment-actions">
+                        <div class="char-counter" id="commentCharCounter">0/500 caracteres</div>
+                        <button class="btn btn-primary" onclick="submitComment()" id="commentSubmitBtn">
+                            Comentar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Comments List -->
+                <div class="comments-list" id="commentsList">
+                    <div class="comment" th:each="comentario : ${comentarios}" th:attr="data-comment-id=${comentario.id}">
+                        <div class="comment-header">
+                            <div class="comment-avatar" th:if="${autoresComentarios[comentario.id].fotoId != null and autoresComentarios[comentario.id].fotoId > 0}">
+                                <img th:src="@{'/imagen/' + ${autoresComentarios[comentario.id].fotoId}}" 
+                                     th:alt="${autoresComentarios[comentario.id].fullname}" />
+                            </div>
+                            <div class="comment-avatar" th:if="${autoresComentarios[comentario.id].fotoId == null or autoresComentarios[comentario.id].fotoId <= 0}" 
+                                 th:text="${#strings.substring(autoresComentarios[comentario.id].fullname, 0, 1).toUpperCase()}">A</div>
+                            
+                            <span class="comment-author" th:text="${autoresComentarios[comentario.id].fullname}">Autor</span>
+                            <span class="comment-date" th:text="${#dates.format(comentario.Fcreacion, 'dd/MM/yyyy HH:mm')}">Fecha</span>
+                        </div>
+                        <div class="comment-content" th:text="${comentario.contenido}">Contenido del comentario</div>
+                        <div class="comment-actions">
+                            <button class="comment-like-btn" 
+                                    th:classappend="${comentariosLikeados[comentario.id]} ? 'liked' : ''"
+                                    th:onclick="'toggleCommentLike(' + ${comentario.id} + ')'">
+                                <span>❤️</span>
+                                <span th:text="${likesComentarios[comentario.id]}">0</span>
+                            </button>
+                            <div class="comment-edit-actions" th:if="${usuario != null and (comentario.autor == usuario.id or usuario.admin)}">
+                                <button class="comment-edit-btn" th:onclick="'openCommentEditModal(' + ${comentario.id} + ')'" title="Editar comentario">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="comment-delete-btn" th:onclick="'deleteComment(' + ${comentario.id} + ')'" title="Eliminar comentario">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Editar Publicación</h2>
+                <button class="close-btn" onclick="closeEditModal()">&times;</button>
+            </div>
+            <textarea id="editTextarea" class="modal-textarea" maxlength="255"></textarea>
+            <div class="modal-actions">
+                <div>
+                    <div class="char-counter" id="editCharCounter">0/255 caracteres</div>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-danger" onclick="deletePublication()">🗑️ Eliminar</button>
+                    <button class="btn btn-secondary" onclick="closeEditModal()">Cancelar</button>
+                    <button class="btn btn-primary" onclick="saveEdit()">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comment Edit Modal -->
+    <div id="commentEditModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Editar Comentario</h2>
+                <button class="close-btn" onclick="closeCommentEditModal()">&times;</button>
+            </div>
+            <textarea id="commentEditTextarea" class="modal-textarea" maxlength="500"></textarea>
+            <div class="modal-actions">
+                <div>
+                    <div class="char-counter" id="commentEditCharCounter">0/500 caracteres</div>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-secondary" onclick="closeCommentEditModal()">Cancelar</button>
+                    <button class="btn btn-primary" onclick="saveCommentEdit()">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Modal -->
+    <div id="imageModal" class="image-modal">
+        <button class="close-btn" onclick="closeImageModal()">&times;</button>
+        <img class="image-modal-content" id="modalImage">
+    </div>
+
+    <script th:inline="javascript">
+        const publicacionId = /*[[${publicacion.id}]]*/ 0;
+        let isLiked = /*[[${usuarioHaDadoLike}]]*/ false;
+        let likeCount = /*[[${totalLikes}]]*/ 0;
+        let currentEditingCommentId = null;
+        
+        // User data for comment editing permissions
+        window.usuarioActualId = /*[[${usuario != null ? usuario.id : 0}]]*/ 0;
+        window.usuarioActualAdmin = /*[[${usuario != null ? usuario.admin : false}]]*/ false;
+        
+        console.log('DEBUG: publicacionId =', publicacionId);
+        console.log('DEBUG: isLiked =', isLiked);
+        console.log('DEBUG: likeCount =', likeCount);
+
+        // Character counters
+        const commentTextarea = document.getElementById('commentTextarea');
+        const commentCharCounter = document.getElementById('commentCharCounter');
+        const editTextarea = document.getElementById('editTextarea');
+        const editCharCounter = document.getElementById('editCharCounter');
+
+        // Comment character counter
+        if (commentTextarea && commentCharCounter) {
+            commentTextarea.addEventListener('input', function() {
+                updateCharCounter(this, commentCharCounter, 500);
+            });
+        }
+
+        // Edit character counter
+        if (editTextarea && editCharCounter) {
+            editTextarea.addEventListener('input', function() {
+                updateCharCounter(this, editCharCounter, 255);
+            });
+        }
+
+        // Comment edit character counter
+        const commentEditTextarea = document.getElementById('commentEditTextarea');
+        const commentEditCharCounter = document.getElementById('commentEditCharCounter');
+        if (commentEditTextarea && commentEditCharCounter) {
+            commentEditTextarea.addEventListener('input', function() {
+                updateCharCounter(this, commentEditCharCounter, 500);
+            });
+        }
+
+        function updateCharCounter(textarea, counter, maxLength) {
+            const length = textarea.value.length;
+            counter.textContent = `${length}/${maxLength} caracteres`;
+            
+            counter.classList.remove('warning', 'error');
+            if (length > maxLength * 0.8) {
+                counter.classList.add('warning');
+            }
+            if (length >= maxLength) {
+                counter.classList.add('error');
+            }
+        }
+
+        // Toggle like functionality
+        async function toggleLike() {
+            console.log('DEBUG: toggleLike called with publicacionId =', publicacionId);
+            try {
+                const response = await fetch(`/publicacion/${publicacionId}/like`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    isLiked = data.likeado;
+                    likeCount = data.totalLikes;
+                    
+                    const likeBtn = document.querySelector('.like-btn');
+                    const likeCountSpan = document.querySelector('.like-count');
+                    
+                    if (isLiked) {
+                        likeBtn.classList.add('liked');
+                    } else {
+                        likeBtn.classList.remove('liked');
+                    }
+                    
+                    likeCountSpan.textContent = likeCount;
+                } else {
+                    showAlert(data.error || 'Error al procesar el like', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error de conexión', 'error');
+            }
+        }
+
+        // Comment functionality
+        async function submitComment() {
+            const textarea = document.getElementById('commentTextarea');
+            const submitBtn = document.getElementById('commentSubmitBtn');
+            const contenido = textarea.value.trim();
+
+            if (!contenido) {
+                showAlert('El comentario no puede estar vacío', 'error');
+                return;
+            }
+
+            if (contenido.length > 500) {
+                showAlert('El comentario no puede exceder los 500 caracteres', 'error');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Comentando...';
+
+            try {
+                const response = await fetch(`/publicacion/${publicacionId}/comentario`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `contenido=${encodeURIComponent(contenido)}`
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    addCommentToList(data.comentario);
+                    textarea.value = '';
+                    updateCharCounter(textarea, commentCharCounter, 500);
+                    showAlert('Comentario añadido correctamente', 'success');
+                } else {
+                    showAlert(data.error || 'Error al crear el comentario', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error de conexión', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Comentar';
+            }
+        }
+
+        function addCommentToList(comentario) {
+            const commentsList = document.getElementById('commentsList');
+            const commentDiv = document.createElement('div');
+            commentDiv.className = 'comment';
+            commentDiv.setAttribute('data-comment-id', comentario.id);
+
+            const avatarContent = comentario.autorFotoId && comentario.autorFotoId > 0 
+                ? `<img src="/imagen/${comentario.autorFotoId}" alt="${comentario.autorNombre}" />`
+                : comentario.autorNombre.charAt(0).toUpperCase();
+
+            // Check if user can edit (assuming new comments are from current user)
+            const canEdit = comentario.autor === window.usuarioActualId || window.usuarioActualAdmin;
+            const editActions = canEdit ? `
+                <div class="comment-edit-actions">
+                    <button class="comment-edit-btn" onclick="openCommentEditModal(${comentario.id})" title="Editar comentario">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="comment-delete-btn" onclick="deleteComment(${comentario.id})" title="Eliminar comentario">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            ` : '';
+
+            commentDiv.innerHTML = `
+                <div class="comment-header">
+                    <div class="comment-avatar">${avatarContent}</div>
+                    <span class="comment-author">${comentario.autorNombre}</span>
+                    <span class="comment-date">Ahora</span>
+                </div>
+                <div class="comment-content">${comentario.contenido}</div>
+                <div class="comment-actions">
+                    <button class="comment-like-btn" onclick="toggleCommentLike(${comentario.id})">
+                        <span>❤️</span>
+                        <span>0</span>
+                    </button>
+                    ${editActions}
+                </div>
+            `;
+
+            commentsList.insertBefore(commentDiv, commentsList.firstChild);
+        }
+
+        // Comment like functionality
+        async function toggleCommentLike(comentarioId) {
+            try {
+                const response = await fetch(`/publicacion/comentario/${comentarioId}/like`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    const commentDiv = document.querySelector(`[data-comment-id="${comentarioId}"]`);
+                    const likeBtn = commentDiv.querySelector('.comment-like-btn');
+                    const likeCountSpan = likeBtn.querySelector('span:last-child');
+                    
+                    if (data.likeado) {
+                        likeBtn.classList.add('liked');
+                    } else {
+                        likeBtn.classList.remove('liked');
+                    }
+                    
+                    likeCountSpan.textContent = data.totalLikes;
+                } else {
+                    showAlert(data.error || 'Error al procesar el like', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error de conexión', 'error');
+            }
+        }
+
+        // Edit modal functionality
+        function openEditModal() {
+            const modal = document.getElementById('editModal');
+            const textarea = document.getElementById('editTextarea');
+            const currentContent = document.querySelector('.publication-text').textContent.trim();
+            
+            textarea.value = currentContent;
+            updateCharCounter(textarea, editCharCounter, 255);
+            modal.style.display = 'block';
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        async function saveEdit() {
+            const textarea = document.getElementById('editTextarea');
+            const contenido = textarea.value.trim();
+
+            if (!contenido) {
+                showAlert('El contenido no puede estar vacío', 'error');
+                return;
+            }
+
+            if (contenido.length > 255) {
+                showAlert('El contenido no puede exceder los 255 caracteres', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/publicacion/${publicacionId}/editar`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `contenido=${encodeURIComponent(contenido)}`
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.querySelector('.publication-text').textContent = data.nuevoContenido;
+                    closeEditModal();
+                    showAlert('Publicación actualizada correctamente', 'success');
+                } else {
+                    showAlert(data.error || 'Error al actualizar la publicación', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error de conexión', 'error');
+            }
+        }
+
+        async function deletePublication() {
+            if (!confirm('¿Estás seguro de que quieres eliminar esta publicación? Esta acción no se puede deshacer.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/publicacion/${publicacionId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('Publicación eliminada correctamente', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/feed';
+                    }, 2000);
+                } else {
+                    showAlert(data.error || 'Error al eliminar la publicación', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error de conexión', 'error');
+            }
+        }
+
+        // Comment edit functionality
+        function openCommentEditModal(comentarioId) {
+            const modal = document.getElementById('commentEditModal');
+            const textarea = document.getElementById('commentEditTextarea');
+            const commentDiv = document.querySelector(`[data-comment-id="${comentarioId}"]`);
+            const currentContent = commentDiv.querySelector('.comment-content').textContent.trim();
+            
+            currentEditingCommentId = comentarioId;
+            textarea.value = currentContent;
+            updateCharCounter(textarea, commentEditCharCounter, 500);
+            modal.style.display = 'block';
+        }
+
+        function closeCommentEditModal() {
+            document.getElementById('commentEditModal').style.display = 'none';
+            currentEditingCommentId = null;
+        }
+
+        async function saveCommentEdit() {
+            if (!currentEditingCommentId) return;
+
+            const textarea = document.getElementById('commentEditTextarea');
+            const contenido = textarea.value.trim();
+
+            if (!contenido) {
+                showAlert('El comentario no puede estar vacío', 'error');
+                return;
+            }
+
+            if (contenido.length > 500) {
+                showAlert('El comentario no puede exceder los 500 caracteres', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/publicacion/comentario/${currentEditingCommentId}/editar`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `contenido=${encodeURIComponent(contenido)}`
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    const commentDiv = document.querySelector(`[data-comment-id="${currentEditingCommentId}"]`);
+                    commentDiv.querySelector('.comment-content').textContent = data.nuevoContenido;
+                    closeCommentEditModal();
+                    showAlert('Comentario actualizado correctamente', 'success');
+                } else {
+                    showAlert(data.error || 'Error al actualizar el comentario', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error de conexión', 'error');
+            }
+        }
+
+        async function deleteComment(comentarioId) {
+            if (!confirm('¿Estás seguro de que quieres eliminar este comentario? Esta acción no se puede deshacer.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/publicacion/comentario/${comentarioId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    const commentDiv = document.querySelector(`[data-comment-id="${comentarioId}"]`);
+                    commentDiv.remove();
+                    showAlert('Comentario eliminado correctamente', 'success');
+                } else {
+                    showAlert(data.error || 'Error al eliminar el comentario', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error de conexión', 'error');
+            }
+        }
+
+        // Image modal functionality
+        function openImageModal(imageElement) {
+            const modal = document.getElementById('imageModal');
+            const modalImg = document.getElementById('modalImage');
+            const img = imageElement.querySelector('img');
+            
+            modal.style.display = 'block';
+            modalImg.src = img.src;
+        }
+
+        function closeImageModal() {
+            document.getElementById('imageModal').style.display = 'none';
+        }
+
+        // Alert functionality
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            
+            alertContainer.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const editModal = document.getElementById('editModal');
+            const commentEditModal = document.getElementById('commentEditModal');
+            const imageModal = document.getElementById('imageModal');
+            
+            if (event.target === editModal) {
+                closeEditModal();
+            }
+            if (event.target === commentEditModal) {
+                closeCommentEditModal();
+            }
+            if (event.target === imageModal) {
+                closeImageModal();
+            }
+        }
+
+        // Initialize character counters
+        document.addEventListener('DOMContentLoaded', function() {
+            if (commentTextarea) {
+                updateCharCounter(commentTextarea, commentCharCounter, 500);
+            }
+        });
+    </script>
+</body>
+</html>

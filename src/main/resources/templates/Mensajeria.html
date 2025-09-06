@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mensajería - Evently</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body class="mensajeria-page" th:attr="data-usuario-actual=${usuarioActual.id}">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <div class="logo-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <h1 class="logo-text">EVENTLY</h1>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="/feed" class="nav-item">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="/buscador" class="nav-item">
+                <i class="fas fa-search"></i>
+                <span>Buscador</span>
+            </a>
+            <a href="/mensajeria" class="nav-item active">
+                <i class="fas fa-comments"></i>
+                <span>Mensajería</span>
+            </a>
+            <a href="/perfil" class="nav-item">
+                <i class="fas fa-user"></i>
+                <span>Perfil</span>
+            </a>
+            <a th:if="${usuarioActual != null and usuarioActual.admin}" href="/admin" class="nav-item admin">
+                <i class="fas fa-cog"></i>
+                <span>Administración</span>
+            </a>
+            <a href="/logout" class="nav-item logout">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Cerrar Sesión</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header del contenido principal -->
+        <div class="content-header">
+            <h2 class="content-title">
+                <i class="fas fa-comments"></i>
+                Mensajería de Evently
+            </h2>
+        </div>
+
+        <!-- Mensajes de error -->
+        <div th:if="${error}" class="form-message error">
+            <span>⚠️</span>
+            <span th:text="${error}"></span>
+        </div>
+
+        <!-- Contenido principal de mensajería -->
+        <div class="mensajeria-content">
+            <!-- Panel izquierdo: Lista de conversaciones -->
+            <div class="conversaciones-panel">
+                <div class="conversaciones-header">
+                    <h2>💬 Mensajes</h2>
+                    <button class="btn btn-primary btn-sm" onclick="mostrarNuevaConversacion()">+ Nueva</button>
+                </div>
+                
+                <!-- Lista de conversaciones existentes -->
+                <div class="conversaciones-list" id="conversaciones-list">
+                    <div th:if="${conversacionesInfo != null and !conversacionesInfo.isEmpty()}" 
+                         th:each="entry : ${conversacionesInfo}" 
+                         class="conversacion-item" 
+                         th:attr="data-usuario-id=${entry.key}"
+                         onclick="abrirConversacion(this)">
+                        <div class="conversacion-avatar">
+                            <img th:if="${entry.value.fotoPerfilId != null and entry.value.fotoPerfilId > 0}" 
+                                 th:src="@{'/imagen/' + ${entry.value.fotoPerfilId}}" 
+                                 th:alt="'Foto de ' + ${entry.value.usuario.fullname}"
+                                 class="conversacion-avatar-img"
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div th:class="'conversacion-avatar-placeholder' + (${entry.value.fotoPerfilId != null and entry.value.fotoPerfilId > 0} ? ' hidden' : '')">
+                                <span th:text="${entry.value.avatar}">A</span>
+                            </div>
+                        </div>
+                        <div class="conversacion-info">
+                            <h4 class="conversacion-nombre" th:text="${entry.value.usuario.fullname}">Nombre</h4>
+                            <p class="conversacion-ultimo-mensaje" th:text="${entry.value.ultimoMensaje.contenido}">Último mensaje...</p>
+                            <span class="conversacion-fecha" th:text="${#dates.format(entry.value.ultimoMensaje.fecha, 'HH:mm')}">12:30</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Mensaje si no hay conversaciones -->
+                    <div th:if="${conversacionesInfo == null or conversacionesInfo.isEmpty()}" class="no-conversaciones">
+                        <span>💬</span>
+                        <p>No tienes conversaciones aún</p>
+                        <button class="btn btn-primary btn-sm" onclick="mostrarNuevaConversacion()">Iniciar primera conversación</button>
+                    </div>
+                </div>
+                
+                <!-- Modal para nueva conversación -->
+                <div id="nueva-conversacion-modal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>Nueva Conversación</h3>
+                            <button class="modal-close" onclick="cerrarNuevaConversacion()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Selecciona un amigo para iniciar una conversación:</p>
+                            <div class="amigos-list">
+                                <div th:each="amigo : ${amigos}" 
+                                     class="amigo-item" 
+                                     th:attr="data-amigo-id=${amigo.id}"
+                                     onclick="iniciarConversacion(this)">
+                                    <div class="amigo-avatar">
+                                        <img th:if="${amigo.fotoId != null and amigo.fotoId > 0}" 
+                                             th:src="@{'/imagen/' + ${amigo.fotoId}}" 
+                                             th:alt="'Foto de ' + ${amigo.fullname}"
+                                             class="amigo-avatar-img"
+                                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                        <div th:class="'amigo-avatar-placeholder' + (${amigo.fotoId != null and amigo.fotoId > 0} ? ' hidden' : '')">
+                                            <span th:text="${amigo.username.substring(0,1).toUpperCase()}">A</span>
+                                        </div>
+                                    </div>
+                                    <div class="amigo-info">
+                                        <h4 th:text="${amigo.fullname}">Nombre</h4>
+                                        <p th:text="'@' + ${amigo.username}">@usuario</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div th:if="${amigos == null or amigos.isEmpty()}" class="no-amigos">
+                                <p>No tienes amigos aún. Ve al buscador para encontrar usuarios y enviar solicitudes de amistad.</p>
+                                <a href="/buscador" class="btn btn-primary">Ir al Buscador</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel derecho: Chat -->
+            <div class="chat-panel">
+                <!-- Estado inicial: sin conversación seleccionada -->
+                <div id="chat-vacio" class="chat-vacio">
+                    <div class="chat-vacio-icon">💬</div>
+                    <h3>Selecciona una conversación</h3>
+                    <p>Elige una conversación de la lista o inicia una nueva para comenzar a chatear</p>
+                </div>
+                
+                <!-- Chat activo -->
+                <div id="chat-activo" class="chat-activo" style="display: none;">
+                    <!-- Header del chat -->
+                    <div class="chat-header">
+                        <div class="chat-usuario-info">
+                            <div class="chat-avatar">
+                                <span id="chat-avatar-letra">A</span>
+                            </div>
+                            <div class="chat-usuario-datos">
+                                <h3 id="chat-usuario-nombre">Nombre</h3>
+                                <p id="chat-usuario-username">@usuario</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Mensajes -->
+                    <div class="chat-mensajes" id="chat-mensajes">
+                        <!-- Botón para cargar más mensajes -->
+                        <div id="cargar-mas-container" style="display: none;">
+                            <button class="btn btn-text btn-sm" onclick="cargarMasMensajes()">Cargar mensajes anteriores</button>
+                        </div>
+                        
+                        <!-- Los mensajes se cargan dinámicamente aquí -->
+                    </div>
+                    
+                    <!-- Input para escribir mensajes -->
+                    <div class="chat-input">
+                        <form id="mensaje-form" onsubmit="enviarMensaje(event)">
+                            <div class="input-group">
+                                <input type="text" 
+                                       id="mensaje-input" 
+                                       placeholder="Escribe tu mensaje..."
+                                       maxlength="500"
+                                       required>
+                                <button type="submit" class="btn btn-primary">Enviar</button>
+                            </div>
+                            <div class="mensaje-contador">
+                                <span id="contador-caracteres">0/500</span>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div> <!-- Cierre del main-content -->
+
+    <script>
+        const { createApp } = Vue;
+        
+        // Variables globales
+        let conversacionActual = null;
+        let offsetMensajes = 0;
+        let hayMasMensajes = false;
+        let usuarioActual = null;
+        let chatWebSocket = null;
+        
+        // Funciones para manejo de conversaciones
+        function mostrarNuevaConversacion() {
+            document.getElementById('nueva-conversacion-modal').style.display = 'flex';
+        }
+        
+        function cerrarNuevaConversacion() {
+            document.getElementById('nueva-conversacion-modal').style.display = 'none';
+        }
+        
+        function iniciarConversacion(element) {
+            const amigoId = element.getAttribute('data-amigo-id');
+            cerrarNuevaConversacion();
+            abrirConversacionPorId(amigoId);
+        }
+        
+        function abrirConversacion(element) {
+            const usuarioId = element.getAttribute('data-usuario-id');
+            abrirConversacionPorId(usuarioId);
+        }
+        
+        function abrirConversacionPorId(amigoId) {
+            // Marcar conversación como activa
+            document.querySelectorAll('.conversacion-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            const conversacionElement = document.querySelector(`[data-usuario-id="${amigoId}"]`);
+            if (conversacionElement) {
+                conversacionElement.classList.add('active');
+            }
+            
+            // Cargar conversación
+            cargarConversacion(amigoId);
+        }
+        
+        function cargarConversacion(amigoId) {
+            // Resetear todas las variables globales
+            conversacionActual = amigoId;
+            offsetMensajes = 0;
+            hayMasMensajes = false;
+            
+            // Mostrar loading
+            document.getElementById('chat-vacio').style.display = 'none';
+            document.getElementById('chat-activo').style.display = 'flex';
+            document.getElementById('chat-mensajes').innerHTML = '<div class="loading">Cargando conversación...</div>';
+            
+            fetch(`/mensajeria/conversacion/${amigoId}?offset=${offsetMensajes}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    return response.json();
+                })
+                .then(data => {
+                    
+                    if (data.success) {
+                        // Actualizar header del chat
+                        const chatNombre = document.getElementById('chat-usuario-nombre');
+                        const chatUsername = document.getElementById('chat-usuario-username');
+                        
+                        // Manejar la foto de perfil del amigo
+                        const avatarContainer = document.querySelector('.chat-avatar');
+                        
+                        if (data.amigo.fotoPerfilId && data.amigo.fotoPerfilId > 0) {
+                            // Si tiene foto de perfil, crear elemento img
+                            avatarContainer.innerHTML = `
+                                <img src="/imagen/${data.amigo.fotoPerfilId}" 
+                                     alt="Foto de ${data.amigo.fullname}" 
+                                     class="chat-avatar-img"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="chat-avatar-placeholder" style="display: none;">
+                                    <span>${data.amigo.username.charAt(0).toUpperCase()}</span>
+                                </div>
+                            `;
+                        } else {
+                            // Si no tiene foto, mostrar inicial
+                            avatarContainer.innerHTML = `
+                                <div class="chat-avatar-placeholder">
+                                    <span>${data.amigo.username.charAt(0).toUpperCase()}</span>
+                                </div>
+                            `;
+                        }
+                        
+                        chatNombre.textContent = data.amigo.fullname;
+                        chatUsername.textContent = '@' + data.amigo.username;
+                        
+                        // Configurar paginación ANTES de mostrar mensajes
+                        hayMasMensajes = data.hayMasMensajes || false;
+                        
+                        // Mostrar mensajes
+                        mostrarMensajes(data.mensajes, true);
+                        
+                        // Configurar botón de cargar más
+                        const cargarMasContainer = document.getElementById('cargar-mas-container');
+                        if (cargarMasContainer) {
+                            cargarMasContainer.style.display = hayMasMensajes ? 'block' : 'none';
+                        }
+                    } else {
+                        // Volver al estado vacío en caso de error
+                        document.getElementById('chat-activo').style.display = 'none';
+                        document.getElementById('chat-vacio').style.display = 'flex';
+                        showMessage(data.error || 'Error cargando conversación', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error cargando conversación:', error);
+                    console.error('Error details:', error.message);
+                    
+                    // Volver al estado vacío en caso de error
+                    document.getElementById('chat-activo').style.display = 'none';
+                    document.getElementById('chat-vacio').style.display = 'flex';
+                    
+                    showMessage('Error de conexión al cargar conversación', 'error');
+                });
+        }
+        
+        function cargarMasMensajes() {
+            if (!conversacionActual || !hayMasMensajes) return;
+            
+            offsetMensajes++;
+            
+            fetch(`/mensajeria/conversacion/${conversacionActual}?offset=${offsetMensajes}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        mostrarMensajes(data.mensajes, false);
+                        hayMasMensajes = data.hayMasMensajes;
+                        document.getElementById('cargar-mas-container').style.display = hayMasMensajes ? 'block' : 'none';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    offsetMensajes--; // Revertir el offset si falla
+                });
+        }
+        
+        function mostrarMensajes(mensajes, limpiarAntes = true) {
+            const container = document.getElementById('chat-mensajes');
+            
+            if (limpiarAntes) {
+                // Limpiar completamente el contenedor
+                container.innerHTML = '';
+                
+                // Añadir botón de cargar más si es necesario
+                if (hayMasMensajes) {
+                    const cargarMasDiv = document.createElement('div');
+                    cargarMasDiv.id = 'cargar-mas-container';
+                    cargarMasDiv.innerHTML = '<button class="btn btn-text btn-sm" onclick="cargarMasMensajes()">Cargar mensajes anteriores</button>';
+                    container.appendChild(cargarMasDiv);
+                } else {
+                    // Crear el contenedor aunque esté oculto para evitar errores
+                    const cargarMasDiv = document.createElement('div');
+                    cargarMasDiv.id = 'cargar-mas-container';
+                    cargarMasDiv.style.display = 'none';
+                    cargarMasDiv.innerHTML = '<button class="btn btn-text btn-sm" onclick="cargarMasMensajes()">Cargar mensajes anteriores</button>';
+                    container.appendChild(cargarMasDiv);
+                }
+            }
+            
+            // Obtener usuario actual del body
+            const bodyElement = document.querySelector('body');
+            if (bodyElement) {
+                usuarioActual = parseInt(bodyElement.getAttribute('data-usuario-actual') || '0');
+            }
+            
+            // Verificar que hay mensajes
+            if (!mensajes || mensajes.length === 0) {
+                if (limpiarAntes) {
+                    const noMensajesDiv = document.createElement('div');
+                    noMensajesDiv.className = 'no-mensajes';
+                    noMensajesDiv.innerHTML = '<p>No hay mensajes en esta conversación aún.</p>';
+                    container.appendChild(noMensajesDiv);
+                }
+                return;
+            }
+            
+            // Crear elementos de mensajes (orden cronológico inverso para mostrar más recientes abajo)
+            const mensajesReversed = [...mensajes].reverse();
+            
+            mensajesReversed.forEach(mensaje => {
+                const mensajeDiv = document.createElement('div');
+                mensajeDiv.className = `mensaje ${mensaje.emisor === usuarioActual ? 'mensaje-propio' : 'mensaje-ajeno'}`;
+                mensajeDiv.setAttribute('data-mensaje-id', mensaje.id);
+                
+                // Formatear hora
+                const fecha = new Date(mensaje.fecha);
+                const hora = fecha.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+                
+                // Crear contenido del mensaje
+                let contenidoHTML = `
+                    <div class="mensaje-contenido">
+                        <div class="mensaje-texto">
+                            <p class="mensaje-p">${escapeHtml(mensaje.contenido)}</p>
+                            <input type="text" class="mensaje-input-edit" style="display: none;" maxlength="500" value="${escapeHtml(mensaje.contenido)}">
+                        </div>
+                        <div class="mensaje-footer">
+                            <span class="mensaje-hora">${hora}${mensaje.editado ? ' (editado)' : ''}</span>
+                `;
+                
+                // Solo añadir botón de editar si es mensaje propio
+                if (mensaje.emisor === usuarioActual) {
+                    contenidoHTML += `
+                            <div class="mensaje-acciones">
+                                <button class="btn-editar-mensaje" onclick="iniciarEdicionMensaje(${mensaje.id})" title="Editar mensaje">
+                                    ✏️
+                                </button>
+                                <div class="mensaje-acciones-edicion" style="display: none;">
+                                    <button class="btn-guardar-edicion" onclick="guardarEdicionMensaje(${mensaje.id})" title="Guardar">✓</button>
+                                    <button class="btn-cancelar-edicion" onclick="cancelarEdicionMensaje(${mensaje.id})" title="Cancelar">✕</button>
+                                </div>
+                            </div>
+                    `;
+                }
+                
+                contenidoHTML += `
+                        </div>
+                    </div>
+                `;
+                
+                mensajeDiv.innerHTML = contenidoHTML;
+                
+                if (limpiarAntes) {
+                    container.appendChild(mensajeDiv);
+                } else {
+                    // Insertar después del botón de cargar más
+                    const cargarMasBtn = document.getElementById('cargar-mas-container');
+                    if (cargarMasBtn) {
+                        cargarMasBtn.insertAdjacentElement('afterend', mensajeDiv);
+                    } else {
+                        container.appendChild(mensajeDiv);
+                    }
+                }
+            });
+            
+            // Scroll al final si es carga inicial
+            if (limpiarAntes) {
+                setTimeout(() => {
+                    container.scrollTop = container.scrollHeight;
+                }, 50);
+            }
+        }
+        
+        function enviarMensaje(event) {
+            event.preventDefault();
+            
+            if (!conversacionActual) return;
+            
+            const input = document.getElementById('mensaje-input');
+            const contenido = input.value.trim();
+            
+            if (!contenido) return;
+            
+            // Deshabilitar input mientras se envía
+            input.disabled = true;
+            
+            // Añadir mensaje optimísticamente (se mostrará inmediatamente)
+            const mensajeDiv = document.createElement('div');
+            mensajeDiv.className = 'mensaje mensaje-propio';
+            mensajeDiv.setAttribute('data-pending', 'true'); // Marcar como pendiente
+            
+            const ahora = new Date();
+            const hora = ahora.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+            
+            mensajeDiv.innerHTML = `
+                <div class="mensaje-contenido">
+                    <div class="mensaje-texto">
+                        <p class="mensaje-p">${escapeHtml(contenido)}</p>
+                    </div>
+                    <div class="mensaje-footer">
+                        <span class="mensaje-hora">${hora} <small style="opacity: 0.7;">⏳</small></span>
+                    </div>
+                </div>
+            `;
+            
+            const chatMensajes = document.getElementById('chat-mensajes');
+            chatMensajes.appendChild(mensajeDiv);
+            chatMensajes.scrollTop = chatMensajes.scrollHeight;
+            
+            // Limpiar input inmediatamente para mejor UX
+            input.value = '';
+            actualizarContador();
+            
+            // Intentar enviar via WebSocket primero
+            if (chatWebSocket && chatWebSocket.isConnected) {
+                const enviado = chatWebSocket.sendMessage(conversacionActual, contenido);
+                
+                if (enviado) {
+                    // Quitar indicador de pendiente
+                    const pendingIcon = mensajeDiv.querySelector('small');
+                    if (pendingIcon) {
+                        pendingIcon.innerHTML = '✓';
+                        pendingIcon.style.color = 'var(--primary-color)';
+                    }
+                    
+                    input.disabled = false;
+                    input.focus();
+                    return;
+                }
+            }
+            
+            // Fallback a HTTP si WebSocket no está disponible
+            
+            const formData = new FormData();
+            formData.append('receptorId', conversacionActual);
+            formData.append('contenido', contenido);
+            
+            fetch('/mensajeria/enviar', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        // Quitar indicador de pendiente y marcar como enviado
+                        const pendingIcon = mensajeDiv.querySelector('small');
+                        if (pendingIcon) {
+                            pendingIcon.innerHTML = '✓';
+                            pendingIcon.style.color = 'var(--primary-color)';
+                        }
+                    } else {
+                        // Quitar mensaje optimístico en caso de error
+                        mensajeDiv.remove();
+                        showMessage(data.error || 'Error enviando mensaje', 'error');
+                    }
+                })
+                .catch(error => {
+                    // Quitar mensaje optimístico en caso de error
+                    mensajeDiv.remove();
+                    showMessage('Error de conexión al enviar mensaje', 'error');
+                })
+                .finally(() => {
+                    input.disabled = false;
+                    input.focus();
+                });
+        }
+        
+        function actualizarContador() {
+            const input = document.getElementById('mensaje-input');
+            const contador = document.getElementById('contador-caracteres');
+            contador.textContent = `${input.value.length}/500`;
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Función para mostrar mensajes temporales
+        function showMessage(message, type) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message-toast ${type}`;
+            messageDiv.textContent = message;
+            
+            messageDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? 'var(--primary-color)' : 'var(--error-color)'};
+                color: var(--black);
+                padding: 12px 20px;
+                border-radius: 5px;
+                font-weight: bold;
+                z-index: 1000;
+                opacity: 0;
+                transform: translateX(100%);
+                transition: all 0.3s ease;
+            `;
+            
+            document.body.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                messageDiv.style.opacity = '1';
+                messageDiv.style.transform = 'translateX(0)';
+            }, 10);
+            
+            setTimeout(() => {
+                messageDiv.style.opacity = '0';
+                messageDiv.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (messageDiv.parentNode) {
+                        messageDiv.parentNode.removeChild(messageDiv);
+                    }
+                }, 300);
+            }, 3000);
+        }
+        
+        // Funciones para editar mensajes
+        function iniciarEdicionMensaje(mensajeId) {
+            const mensajeDiv = document.querySelector(`[data-mensaje-id="${mensajeId}"]`);
+            if (!mensajeDiv) return;
+            
+            // Obtener elementos
+            const mensajeP = mensajeDiv.querySelector('.mensaje-p');
+            const mensajeInput = mensajeDiv.querySelector('.mensaje-input-edit');
+            const btnEditar = mensajeDiv.querySelector('.btn-editar-mensaje');
+            const accionesNormales = mensajeDiv.querySelector('.mensaje-acciones');
+            const accionesEdicion = mensajeDiv.querySelector('.mensaje-acciones-edicion');
+            
+            if (!mensajeP || !mensajeInput || !btnEditar || !accionesEdicion) return;
+            
+            // Cambiar a modo edición
+            mensajeP.style.display = 'none';
+            mensajeInput.style.display = 'block';
+            btnEditar.style.display = 'none';
+            accionesEdicion.style.display = 'flex';
+            
+            // Enfocar el input y seleccionar texto
+            mensajeInput.focus();
+            mensajeInput.select();
+            
+            // Añadir clase de edición al mensaje
+            mensajeDiv.classList.add('editando');
+            
+            // Manejar Enter y Escape
+            const handleKeyPress = (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    guardarEdicionMensaje(mensajeId);
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    cancelarEdicionMensaje(mensajeId);
+                }
+            };
+            
+            mensajeInput.addEventListener('keydown', handleKeyPress);
+            mensajeInput.setAttribute('data-keyhandler', 'true');
+        }
+        
+        function cancelarEdicionMensaje(mensajeId) {
+            const mensajeDiv = document.querySelector(`[data-mensaje-id="${mensajeId}"]`);
+            if (!mensajeDiv) return;
+            
+            // Obtener elementos
+            const mensajeP = mensajeDiv.querySelector('.mensaje-p');
+            const mensajeInput = mensajeDiv.querySelector('.mensaje-input-edit');
+            const btnEditar = mensajeDiv.querySelector('.btn-editar-mensaje');
+            const accionesEdicion = mensajeDiv.querySelector('.mensaje-acciones-edicion');
+            
+            if (!mensajeP || !mensajeInput || !btnEditar || !accionesEdicion) return;
+            
+            // Restaurar contenido original
+            mensajeInput.value = mensajeP.textContent;
+            
+            // Volver a modo normal
+            mensajeP.style.display = 'block';
+            mensajeInput.style.display = 'none';
+            btnEditar.style.display = 'block';
+            accionesEdicion.style.display = 'none';
+            
+            // Quitar clase de edición
+            mensajeDiv.classList.remove('editando');
+            
+            // Limpiar event listener
+            if (mensajeInput.getAttribute('data-keyhandler')) {
+                mensajeInput.removeAttribute('data-keyhandler');
+            }
+        }
+        
+        function guardarEdicionMensaje(mensajeId) {
+            const mensajeDiv = document.querySelector(`[data-mensaje-id="${mensajeId}"]`);
+            if (!mensajeDiv) return;
+            
+            // Obtener elementos
+            const mensajeP = mensajeDiv.querySelector('.mensaje-p');
+            const mensajeInput = mensajeDiv.querySelector('.mensaje-input-edit');
+            const btnGuardar = mensajeDiv.querySelector('.btn-guardar-edicion');
+            const mensajeHora = mensajeDiv.querySelector('.mensaje-hora');
+            
+            if (!mensajeP || !mensajeInput || !btnGuardar || !mensajeHora) return;
+            
+            const nuevoContenido = mensajeInput.value.trim();
+            
+            // Validar contenido
+            if (!nuevoContenido) {
+                showMessage('El mensaje no puede estar vacío', 'error');
+                mensajeInput.focus();
+                return;
+            }
+            
+            if (nuevoContenido === mensajeP.textContent.trim()) {
+                // Sin cambios, cancelar edición
+                cancelarEdicionMensaje(mensajeId);
+                return;
+            }
+            
+            // Mostrar estado de carga
+            const originalText = btnGuardar.textContent;
+            btnGuardar.textContent = '⏳';
+            btnGuardar.disabled = true;
+            mensajeInput.disabled = true;
+            
+            // Enviar edición al servidor
+            const formData = new FormData();
+            formData.append('mensajeId', mensajeId);
+            formData.append('nuevoContenido', nuevoContenido);
+            
+            fetch('/mensajeria/editar', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    // Actualizar contenido del mensaje
+                    mensajeP.textContent = data.nuevoContenido;
+                    
+                    // Actualizar indicador de editado
+                    const horaTexto = mensajeHora.textContent;
+                    if (!horaTexto.includes('(editado)')) {
+                        mensajeHora.textContent = horaTexto.replace(/( \(editado\))?$/, ' (editado)');
+                    }
+                    
+                    // Volver a modo normal
+                    cancelarEdicionMensaje(mensajeId);
+                    
+                    showMessage('Mensaje editado correctamente', 'success');
+                } else {
+                    showMessage(data.error || 'Error editando mensaje', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showMessage('Error de conexión al editar mensaje', 'error');
+            })
+            .finally(() => {
+                // Restaurar botón
+                btnGuardar.textContent = originalText;
+                btnGuardar.disabled = false;
+                mensajeInput.disabled = false;
+            });
+        }
+        
+        // Clase para manejar WebSocket
+        class ChatWebSocket {
+            constructor(userId) {
+                this.userId = userId;
+                this.socket = null;
+                this.reconnectAttempts = 0;
+                this.maxReconnectAttempts = 5;
+                this.reconnectDelay = 3000;
+                this.isConnected = false;
+                this.messageQueue = [];
+                this.connect();
+            }
+            
+            connect() {
+                try {
+                    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                    const host = window.location.host;
+                    const wsUrl = `${protocol}//${host}/websocket/chat?userId=${this.userId}`;
+                    
+                    this.socket = new WebSocket(wsUrl);
+                    
+                    this.socket.onopen = () => {
+                        this.isConnected = true;
+                        this.reconnectAttempts = 0;
+                        
+                        // Enviar mensajes en cola
+                        this.processMessageQueue();
+                    };
+                    
+                    this.socket.onmessage = (event) => {
+                        try {
+                            const message = JSON.parse(event.data);
+                            this.handleMessage(message);
+                        } catch (error) {
+                            // Silenciar error
+                        }
+                    };
+                    
+                    this.socket.onclose = (event) => {
+                        this.isConnected = false;
+                        
+                        if (this.reconnectAttempts < this.maxReconnectAttempts) {
+                            this.reconnectAttempts++;
+                            setTimeout(() => this.connect(), this.reconnectDelay);
+                        }
+                    };
+                    
+                    this.socket.onerror = (error) => {
+                        this.isConnected = false;
+                    };
+                    
+                } catch (error) {
+                    this.isConnected = false;
+                }
+            }
+            
+            handleMessage(message) {
+                switch (message.type) {
+                    case 'connection_established':
+                        break;
+                        
+                    case 'new_message':
+                        this.handleNewMessage(message);
+                        break;
+                        
+                    case 'message_sent':
+                        this.handleMessageSent(message);
+                        break;
+                        
+                    case 'error':
+                        break;
+                        
+                    case 'pong':
+                        break;
+                        
+                    default:
+                        break;
+                }
+            }
+            
+            handleNewMessage(message) {
+                // Si estamos en la conversación con el emisor, mostrar el mensaje inmediatamente
+                if (conversacionActual && conversacionActual == message.senderId) {
+                    this.addMessageToCurrentChat(message);
+                }
+                
+                // Actualizar la lista de conversaciones
+                this.updateConversationsList(message);
+            }
+            
+            handleMessageSent(message) {
+                // El mensaje ya se añadió optimísticamente en enviarMensaje
+            }
+            
+            addMessageToCurrentChat(message) {
+                const chatMensajes = document.getElementById('chat-mensajes');
+                if (!chatMensajes) {
+                    return;
+                }
+                
+                const mensajeDiv = document.createElement('div');
+                mensajeDiv.className = 'mensaje mensaje-ajeno';
+                
+                // Formatear hora
+                const fecha = new Date(message.timestamp);
+                const hora = fecha.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+                
+                mensajeDiv.innerHTML = `
+                    <div class="mensaje-contenido">
+                        <p>${escapeHtml(message.content)}</p>
+                        <span class="mensaje-hora">${hora}${message.editado ? ' (editado)' : ''}</span>
+                    </div>
+                `;
+                
+                chatMensajes.appendChild(mensajeDiv);
+                chatMensajes.scrollTop = chatMensajes.scrollHeight;
+            }
+            
+            updateConversationsList(message) {
+                // Aquí se podría actualizar la lista de conversaciones
+                // Por ahora no implementado
+            }
+            
+            sendMessage(receiverId, content) {
+                const message = {
+                    type: 'send_message',
+                    receiverId: receiverId,
+                    content: content
+                };
+                
+                if (this.isConnected && this.socket.readyState === WebSocket.OPEN) {
+                    this.socket.send(JSON.stringify(message));
+                    return true;
+                } else {
+                    this.messageQueue.push(message);
+                    return false;
+                }
+            }
+            
+            processMessageQueue() {
+                while (this.messageQueue.length > 0 && this.isConnected) {
+                    const message = this.messageQueue.shift();
+                    this.socket.send(JSON.stringify(message));
+                }
+            }
+            
+            ping() {
+                if (this.isConnected) {
+                    this.socket.send(JSON.stringify({ type: 'ping' }));
+                }
+            }
+            
+            disconnect() {
+                if (this.socket) {
+                    this.socket.close();
+                }
+            }
+        }
+        
+        // Inicializar Vue
+        createApp({
+            data() {
+                return {
+                    mensajes: []
+                }
+            },
+            mounted() {
+                // Configurar contador de caracteres
+                const input = document.getElementById('mensaje-input');
+                if (input) {
+                    input.addEventListener('input', actualizarContador);
+                }
+                
+                // Obtener ID del usuario actual del servidor
+                const usuarioActualElement = document.querySelector('[data-usuario-actual]');
+                if (usuarioActualElement) {
+                    usuarioActual = parseInt(usuarioActualElement.getAttribute('data-usuario-actual'));
+                }
+                
+                // Inicializar WebSocket
+                if (usuarioActual) {
+                    chatWebSocket = new ChatWebSocket(usuarioActual);
+                    
+                    // Ping periódico para mantener la conexión
+                    setInterval(() => {
+                        if (chatWebSocket) {
+                            chatWebSocket.ping();
+                        }
+                    }, 30000); // Cada 30 segundos
+                }
+                
+                // Mensajería inicializada
+            }
+        }).mount('.mensajeria-page');
+    </script>
+
+    <style>
+        /* Estilos específicos de mensajería */
+        .mensajeria-page {
+            font-family: Arial, sans-serif;
+        }
+
+        .mensajeria-content {
+            display: flex;
+            height: calc(100vh - 120px);
+            overflow: hidden;
+            margin: 0 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--primary-color);
+            background: rgba(34, 34, 34, 0.9);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Panel de conversaciones */
+        .conversaciones-panel {
+            width: 380px;
+            background: rgba(26, 26, 26, 0.95);
+            border-right: 2px solid var(--primary-color);
+            display: flex;
+            flex-direction: column;
+            border-radius: 15px 0 0 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .conversaciones-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.03), transparent);
+            transition: left 0.8s;
+        }
+
+        .conversaciones-panel:hover::before {
+            left: 100%;
+        }
+
+        .conversaciones-header {
+            padding: 25px;
+            border-bottom: 2px solid rgba(0, 212, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .conversaciones-header h2 {
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 1.4rem;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+
+        .conversaciones-list {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        /* Estilo personalizado para el scroll de conversaciones */
+        .conversaciones-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .conversaciones-list::-webkit-scrollbar-track {
+            background: var(--dark-gray);
+            border-radius: 3px;
+        }
+
+        .conversaciones-list::-webkit-scrollbar-thumb {
+            background: var(--medium-gray);
+            border-radius: 3px;
+        }
+
+        .conversaciones-list::-webkit-scrollbar-thumb:hover {
+            background: var(--light-gray);
+        }
+
+        .conversacion-item {
+            display: flex;
+            padding: 20px 25px;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .conversacion-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.05), transparent);
+            transition: left 0.5s;
+        }
+
+        .conversacion-item:hover::before {
+            left: 100%;
+        }
+
+        .conversacion-item:hover {
+            background: rgba(0, 212, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .conversacion-item.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            color: var(--black);
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+            transform: translateX(5px);
+        }
+
+        .conversacion-item.active::before {
+            display: none;
+        }
+
+        .conversacion-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 18px;
+            flex-shrink: 0;
+            overflow: hidden;
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.2);
+        }
+
+        .conversacion-avatar-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .conversacion-avatar-placeholder {
+            width: 100%;
+            height: 100%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--black);
+            font-weight: bold;
+            font-size: 1.2rem;
+            border-radius: 50%;
+        }
+
+        .conversacion-avatar-placeholder.hidden {
+            display: none;
+        }
+
+        .conversacion-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .conversacion-nombre {
+            color: var(--white);
+            margin: 0 0 5px 0;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .conversacion-item.active .conversacion-nombre {
+            color: var(--black);
+        }
+
+        .conversacion-ultimo-mensaje {
+            color: var(--light-gray);
+            margin: 0 0 5px 0;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .conversacion-item.active .conversacion-ultimo-mensaje {
+            color: var(--dark-gray);
+        }
+
+        .conversacion-fecha {
+            color: var(--light-gray);
+            font-size: 0.8rem;
+        }
+
+        .conversacion-item.active .conversacion-fecha {
+            color: var(--dark-gray);
+        }
+
+        .no-conversaciones {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--light-gray);
+        }
+
+        .no-conversaciones span {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        /* Modal para nueva conversación */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--dark-gray);
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow: hidden;
+            border: 1px solid var(--primary-color);
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--medium-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .modal-body {
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .amigos-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .amigo-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .amigo-item:hover {
+            background: var(--medium-gray);
+        }
+
+        .amigo-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            overflow: hidden;
+        }
+
+        .amigo-avatar-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .amigo-avatar-placeholder {
+            width: 100%;
+            height: 100%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--black);
+            font-weight: bold;
+            border-radius: 50%;
+        }
+
+        .amigo-avatar-placeholder.hidden {
+            display: none;
+        }
+
+        .amigo-info h4 {
+            color: var(--white);
+            margin: 0 0 2px 0;
+            font-size: 1rem;
+        }
+
+        .amigo-info p {
+            color: var(--light-gray);
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        .no-amigos {
+            text-align: center;
+            padding: 20px;
+            color: var(--light-gray);
+        }
+
+        /* Panel de chat */
+        .chat-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: rgba(34, 34, 34, 0.8);
+            border-radius: 0 15px 15px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chat-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.02), transparent);
+            transition: left 1s;
+        }
+
+        .chat-panel:hover::before {
+            left: 100%;
+        }
+
+        .chat-vacio {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: var(--light-gray);
+        }
+
+        .chat-vacio-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        .chat-vacio h3 {
+            color: var(--white);
+            margin-bottom: 10px;
+        }
+
+        .chat-activo {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 25px;
+            border-bottom: 2px solid rgba(0, 212, 255, 0.2);
+            background: rgba(0, 212, 255, 0.05);
+            backdrop-filter: blur(10px);
+        }
+
+        .chat-usuario-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .chat-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            overflow: hidden;
+        }
+
+        .chat-avatar-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .chat-avatar-placeholder {
+            width: 100%;
+            height: 100%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--black);
+            font-weight: bold;
+            font-size: 1.3rem;
+            border-radius: 50%;
+        }
+
+        .chat-usuario-datos h3 {
+            color: var(--white);
+            margin: 0 0 2px 0;
+            font-size: 1.1rem;
+        }
+
+        .chat-usuario-datos p {
+            color: var(--light-gray);
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        .chat-mensajes {
+            flex: 1;
+            padding: 20px;
+            overflow-y: scroll; /* Siempre mostrar scroll vertical */
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: calc(100vh - 300px); /* Ajustar según header + input */
+            min-height: 200px;
+        }
+
+        /* Estilo personalizado para el scroll */
+        .chat-mensajes::-webkit-scrollbar {
+            width: 12px;
+            background-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-mensajes::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            margin: 5px;
+        }
+
+        .chat-mensajes::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            border: 2px solid transparent;
+            background-clip: content-box;
+        }
+
+        .chat-mensajes::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+            background-clip: content-box;
+        }
+
+        .chat-mensajes::-webkit-scrollbar-thumb:active {
+            background: rgba(255, 255, 255, 0.7);
+            background-clip: content-box;
+        }
+
+        .mensaje {
+            display: flex;
+            max-width: 70%;
+        }
+
+        .mensaje-propio {
+            align-self: flex-end;
+        }
+
+        .mensaje-ajeno {
+            align-self: flex-start;
+        }
+
+        .mensaje-contenido {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 18px;
+            border-radius: 20px;
+            position: relative;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .mensaje-texto {
+            margin-bottom: 5px;
+        }
+        
+        .mensaje-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mensaje-propio .mensaje-contenido {
+            background: var(--primary-color);
+            color: var(--black);
+        }
+
+        .mensaje-contenido p {
+            margin: 0;
+            word-wrap: break-word;
+            word-break: break-word;
+            overflow-wrap: break-word;
+            max-width: 100%;
+        }
+        
+        /* Input de edición de mensajes */
+        .mensaje-input-edit {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            padding: 5px 8px;
+            color: inherit;
+            font-family: inherit;
+            font-size: inherit;
+            resize: none;
+        }
+        
+        .mensaje-propio .mensaje-input-edit {
+            background: rgba(0, 0, 0, 0.1);
+            border-color: rgba(0, 0, 0, 0.3);
+            color: var(--black);
+        }
+        
+        .mensaje-input-edit:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 5px rgba(0, 212, 255, 0.3);
+        }
+        
+        /* Botones de acción de mensajes */
+        .mensaje-acciones {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        
+        .mensaje:hover .mensaje-acciones {
+            opacity: 1;
+        }
+        
+        .mensaje-acciones-edicion {
+            display: none;
+            gap: 5px;
+            align-items: center;
+        }
+        
+        .btn-editar-mensaje,
+        .btn-guardar-edicion,
+        .btn-cancelar-edicion {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+            color: inherit;
+            opacity: 0.7;
+        }
+        
+        .btn-editar-mensaje:hover {
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .mensaje-propio .btn-editar-mensaje:hover {
+            background: rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-guardar-edicion {
+            color: #4ade80;
+        }
+        
+        .btn-guardar-edicion:hover {
+            opacity: 1;
+            background: rgba(74, 222, 128, 0.2);
+        }
+        
+        .btn-cancelar-edicion {
+            color: #f87171;
+        }
+        
+        .btn-cancelar-edicion:hover {
+            opacity: 1;
+            background: rgba(248, 113, 113, 0.2);
+        }
+        
+        .btn-guardar-edicion:disabled,
+        .btn-cancelar-edicion:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Estado de edición */
+        .mensaje.editando {
+            animation: editPulse 0.3s ease;
+        }
+        
+        .mensaje.editando .mensaje-contenido {
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+        
+        @keyframes editPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .mensaje-hora {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            display: block;
+        }
+
+        .chat-input {
+            padding: 25px;
+            border-top: 2px solid rgba(0, 212, 255, 0.2);
+            background: rgba(0, 212, 255, 0.05);
+            backdrop-filter: blur(10px);
+            flex-shrink: 0;
+            border-radius: 0 0 15px 0;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 15px 20px;
+            border-radius: 30px;
+            border: 2px solid var(--primary-color);
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--white);
+            font-size: 1rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary-hover);
+            outline: none;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+            font-style: italic;
+        }
+
+        .mensaje-contador {
+            text-align: right;
+            margin-top: 5px;
+            font-size: 0.8rem;
+            color: var(--light-gray);
+        }
+
+        .loading {
+            text-align: center;
+            color: var(--light-gray);
+            padding: 20px;
+        }
+
+        .no-mensajes {
+            text-align: center;
+            color: var(--light-gray);
+            padding: 40px 20px;
+            font-style: italic;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .mensajeria-content {
+                height: calc(100vh - 80px);
+            }
+
+            .conversaciones-panel {
+                width: 100%;
+                position: absolute;
+                z-index: 10;
+                height: 100%;
+            }
+
+            .chat-panel {
+                width: 100%;
+            }
+
+            .mensaje {
+                max-width: 85%;
+            }
+        }
+    </style>
+</body>
+</html>

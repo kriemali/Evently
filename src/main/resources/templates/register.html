@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Registrarse | Evently</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body class="auth-page register-page">
+    <div class="auth-container">
+        <!-- Header con logo y branding -->
+        <div class="auth-header">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <h1 class="logo-text">EVENTLY</h1>
+            </div>
+            <p class="tagline">Conecta, comparte, celebra</p>
+        </div>
+
+        <!-- Enlace de vuelta -->
+        <div class="back-link">
+            <a th:href="@{/}" class="btn btn-text btn-sm">
+                <i class="fas fa-arrow-left"></i>
+                Volver al inicio
+            </a>
+        </div>
+
+        <!-- Mensajes de estado -->
+        <div class="messages-container">
+            <div th:if="${error}" class="message message-error">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span th:text="${error}"></span>
+            </div>
+            <div th:if="${success}" class="message message-success">
+                <i class="fas fa-check-circle"></i>
+                <span th:text="${success}"></span>
+            </div>
+            <div th:if="${usernameExists}" class="message message-warning">
+                <i class="fas fa-user-times"></i>
+                <span>El nombre de usuario ya existe, por favor elige otro</span>
+            </div>
+        </div>
+
+        <!-- Formulario principal -->
+        <div class="auth-form-container">
+            <div class="form-header">
+                <h2>Crear cuenta</h2>
+                <p>Únete a la comunidad de Evently</p>
+            </div>
+
+            <form th:action="@{/register}" method="post" enctype="multipart/form-data" class="auth-form">
+                <!-- Grid de formulario -->
+                <div class="form-grid">
+                    <!-- Columna izquierda -->
+                    <div class="form-left">
+                        <div class="form-group">
+                            <label for="username" class="form-label">
+                                <i class="fas fa-user"></i>
+                                Nombre de usuario
+                            </label>
+                            <input 
+                                type="text" 
+                                id="username" 
+                                name="username" 
+                                class="form-input"
+                                placeholder="Elige un nombre de usuario único"
+                                required
+                                autocomplete="username"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fullname" class="form-label">
+                                <i class="fas fa-id-card"></i>
+                                Nombre completo
+                            </label>
+                            <input 
+                                type="text" 
+                                id="fullname" 
+                                name="fullname" 
+                                class="form-input"
+                                placeholder="Tu nombre completo"
+                                required
+                                autocomplete="name"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email" class="form-label">
+                                <i class="fas fa-envelope"></i>
+                                Correo electrónico
+                            </label>
+                            <input 
+                                type="email" 
+                                id="email" 
+                                name="email" 
+                                class="form-input"
+                                placeholder="tu@email.com"
+                                required
+                                autocomplete="email"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Columna derecha -->
+                    <div class="form-right">
+                        <div class="form-group">
+                            <label for="password" class="form-label">
+                                <i class="fas fa-lock"></i>
+                                Contraseña
+                            </label>
+                            <input 
+                                type="password" 
+                                id="password" 
+                                name="password" 
+                                class="form-input"
+                                placeholder="Crea una contraseña segura"
+                                required
+                                autocomplete="new-password"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirmPassword" class="form-label">
+                                <i class="fas fa-lock"></i>
+                                Confirmar contraseña
+                            </label>
+                            <input 
+                                type="password" 
+                                id="confirmPassword" 
+                                name="confirmPassword" 
+                                class="form-input"
+                                placeholder="Repite tu contraseña"
+                                required
+                                autocomplete="new-password"
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sección de imagen -->
+                <div class="form-image-section">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-camera"></i>
+                            Foto de perfil
+                        </label>
+                        <div class="file-upload-container">
+                            <input 
+                                type="file" 
+                                id="profileImage" 
+                                name="profileImage" 
+                                accept="image/*"
+                                class="file-input"
+                                @change="handleImageUpload"
+                                ref="fileInput"
+                            >
+                            <label for="profileImage" class="file-upload-label">
+                                <i class="fas fa-upload"></i>
+                                <span>Seleccionar imagen</span>
+                            </label>
+                        </div>
+                        <p class="file-upload-help">Selecciona una imagen para personalizar tu perfil (opcional)</p>
+                        
+                        <!-- Preview de imagen con Vue.js -->
+                        <div v-if="selectedImage" class="image-preview-container">
+                            <img 
+                                :src="imagePreview" 
+                                :alt="selectedImage.name" 
+                                class="image-preview"
+                            >
+                            <div class="image-preview-info">
+                                <strong>{{ selectedImage.name }}</strong><br>
+                                {{ formatFileSize(selectedImage.size) }}
+                            </div>
+                            <div class="image-preview-actions">
+                                <button 
+                                    type="button" 
+                                    class="btn btn-outline btn-sm"
+                                    @click="removeImage"
+                                >
+                                    <i class="fas fa-edit"></i>
+                                    Cambiar imagen
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Placeholder cuando no hay imagen -->
+                        <div v-else class="image-preview-container">
+                            <div class="image-preview-placeholder">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="image-preview-info">
+                                Sin imagen seleccionada
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botón de envío -->
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-full btn-lg">
+                        <i class="fas fa-user-plus"></i>
+                        Crear cuenta
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Enlaces de navegación -->
+        <div class="auth-footer">
+            <div class="divider">
+                <span>¿Ya tienes cuenta?</span>
+            </div>
+            <a th:href="@{/}" class="btn btn-outline btn-lg">
+                <i class="fas fa-sign-in-alt"></i>
+                Iniciar sesión
+            </a>
+        </div>
+
+        <!-- Decoración de fondo -->
+        <div class="background-decoration">
+            <div class="decoration-circle circle-1"></div>
+            <div class="decoration-circle circle-2"></div>
+            <div class="decoration-circle circle-3"></div>
+            <div class="decoration-circle circle-4"></div>
+            <div class="decoration-circle circle-5"></div>
+            <div class="decoration-circle circle-6"></div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+        
+        createApp({
+            data() {
+                return {
+                    selectedImage: null,
+                    imagePreview: null
+                }
+            },
+            methods: {
+                handleImageUpload(event) {
+                    const file = event.target.files[0];
+                    if (file) {
+                        // Validar tipo de archivo
+                        if (!file.type.startsWith('image/')) {
+                            alert('Por favor selecciona un archivo de imagen válido.');
+                            this.$refs.fileInput.value = '';
+                            return;
+                        }
+                        
+                        // Validar tamaño (máximo 5MB)
+                        if (file.size > 5 * 1024 * 1024) {
+                            alert('La imagen es demasiado grande. Máximo 5MB.');
+                            this.$refs.fileInput.value = '';
+                            return;
+                        }
+                        
+                        this.selectedImage = file;
+                        
+                        // Crear preview
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            this.imagePreview = e.target.result;
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                },
+                
+                removeImage() {
+                    this.selectedImage = null;
+                    this.imagePreview = null;
+                    this.$refs.fileInput.value = '';
+                },
+                
+                formatFileSize(bytes) {
+                    if (bytes === 0) return '0 Bytes';
+                    const k = 1024;
+                    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                    const i = Math.floor(Math.log(bytes) / Math.log(k));
+                    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+                }
+            }
+        }).mount('.register-page');
+    </script>
+</body>
+</html>

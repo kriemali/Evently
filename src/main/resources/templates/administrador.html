@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - Evently</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .admin-header {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 212, 255, 0.3);
+        }
+        
+        .admin-header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+        
+        .admin-header p {
+            margin: 10px 0 0 0;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .admin-tabs {
+            display: flex;
+            background: #1a1a1a;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            overflow: hidden;
+            border: 1px solid #333333;
+        }
+        
+        .admin-tab {
+            flex: 1;
+            padding: 18px 24px;
+            background: #2a2a2a;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #cccccc;
+            transition: all 0.3s ease;
+            position: relative;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .admin-tab.active {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            color: white;
+            box-shadow: 0 4px 8px rgba(0, 212, 255, 0.3);
+        }
+        
+        .admin-tab:hover:not(.active) {
+            background: #333333;
+            transform: translateY(-2px);
+        }
+        
+        .admin-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: white;
+        }
+        
+        .admin-content {
+            background: #1a1a1a;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border: 1px solid #333333;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 0;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #1a1a1a;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .admin-table th {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .admin-table td {
+            padding: 15px;
+            border-bottom: 1px solid #333333;
+            vertical-align: top;
+            font-size: 0.9rem;
+            color: #ffffff;
+        }
+        
+        .admin-table tr:hover {
+            background: #333333;
+            transform: translateY(-1px);
+            transition: all 0.2s ease;
+        }
+        
+        .admin-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .admin-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-admin {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-edit {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+        
+        .btn-edit:hover {
+            background: linear-gradient(135deg, #218838 0%, #1ea085 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+        }
+        
+        .btn-delete {
+            background: linear-gradient(135deg, #dc3545 0%, #e83e8c 100%);
+            color: white;
+        }
+        
+        .btn-delete:hover {
+            background: linear-gradient(135deg, #c82333 0%, #d63384 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+        }
+        
+        .btn-create {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            color: white;
+        }
+        
+        .btn-create:hover {
+            background: linear-gradient(135deg, #00b8e6 0%, #0088bb 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 212, 255, 0.3);
+        }
+        
+        .admin-form-section {
+            background: #2a2a2a;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            border: 1px solid #404040;
+        }
+        
+        .admin-form-section h3 {
+            color: #00d4ff;
+            margin: 0 0 20px 0;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        .form-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .form-group input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #404040;
+            border-radius: 8px;
+            background: #1a1a1a;
+            color: #ffffff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #00d4ff;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+        
+        .form-group input::placeholder {
+            color: #666666;
+        }
+        
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: #1a1a1a;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid #333333;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .stat-number {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 0;
+            line-height: 1;
+        }
+        
+        .stat-label {
+            color: #cccccc;
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 10px 0 0 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .content-preview {
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-admin {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .status-organizador {
+            background: #ffc107;
+            color: #212529;
+        }
+        
+        .status-usuario {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 60px 40px;
+            color: #cccccc;
+            background: linear-gradient(135deg, #2a2a2a 0%, #333333 100%);
+            border-radius: 12px;
+            margin: 20px;
+        }
+        
+        .no-data i {
+            font-size: 3rem;
+            color: #666666;
+            margin-bottom: 20px;
+            display: block;
+        }
+        
+        .no-data h3 {
+            margin: 0 0 10px 0;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .no-data p {
+            margin: 0;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+        
+
+        @media (max-width: 768px) {
+            .admin-container {
+                padding: 10px;
+            }
+            
+            .admin-tabs {
+                flex-direction: column;
+            }
+            
+            .admin-table {
+                font-size: 0.9rem;
+            }
+            
+            .admin-table th,
+            .admin-table td {
+                padding: 10px 8px;
+            }
+            
+            .admin-actions {
+                flex-direction: column;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+            }
+
+            .modal-body {
+                padding: 20px;
+            }
+
+            .modal-footer {
+                padding: 15px 20px;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body class="admin-page">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <div class="logo-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <h1 class="logo-text">EVENTLY</h1>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="/feed" class="nav-item">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="/buscador" class="nav-item">
+                <i class="fas fa-search"></i>
+                <span>Buscador</span>
+            </a>
+            <a href="/mensajeria" class="nav-item">
+                <i class="fas fa-comments"></i>
+                <span>Mensajería</span>
+            </a>
+            <a href="/perfil" class="nav-item">
+                <i class="fas fa-user"></i>
+                <span>Perfil</span>
+            </a>
+            <a th:if="${usuarioActual != null and usuarioActual.admin}" href="/admin" class="nav-item admin active">
+                <i class="fas fa-cog"></i>
+                <span>Administración</span>
+            </a>
+            <a href="/logout" class="nav-item logout">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Cerrar Sesión</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="admin-container">
+        <!-- Header -->
+        <div class="admin-header">
+            <h1>🔧 Panel de Administración</h1>
+            <p>Gestiona usuarios, eventos, publicaciones y comentarios</p>
+        </div>
+        
+        <!-- Stats -->
+        <div class="admin-stats">
+            <div class="stat-card">
+                <div class="stat-number" th:text="${usuarios != null ? #lists.size(usuarios) : 0}">0</div>
+                <div class="stat-label">Usuarios</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" th:text="${eventos != null ? #lists.size(eventos) : 0}">0</div>
+                <div class="stat-label">Eventos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" th:text="${publicaciones != null ? #lists.size(publicaciones) : 0}">0</div>
+                <div class="stat-label">Publicaciones</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" th:text="${comentarios != null ? #lists.size(comentarios) : 0}">0</div>
+                <div class="stat-label">Comentarios</div>
+            </div>
+        </div>
+        
+        <!-- Tabs -->
+        <div class="admin-tabs">
+            <button class="admin-tab active" onclick="showTab('usuarios', this)">👥 Usuarios</button>
+            <button class="admin-tab" onclick="showTab('eventos', this)">🎉 Eventos</button>
+            <button class="admin-tab" onclick="showTab('publicaciones', this)">📝 Publicaciones</button>
+            <button class="admin-tab" onclick="showTab('comentarios', this)">💬 Comentarios</button>
+            <button class="admin-tab" onclick="showTab('categorias', this)">🏷️ Categorías</button>
+        </div>
+        
+        <!-- Content -->
+        <div class="admin-content">
+            <!-- Usuarios Tab -->
+            <div id="usuarios" class="tab-content active">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Usuario</th>
+                            <th>Nombre</th>
+                            <th>Email</th>
+                            <th>Rol</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${usuarios == null or #lists.isEmpty(usuarios)}">
+                            <td colspan="6" class="no-data">
+                                <i class="fas fa-users"></i>
+                                <h3>No hay usuarios registrados</h3>
+                                <p>No se encontraron usuarios en el sistema</p>
+                            </td>
+                        </tr>
+                        <tr th:each="usuario : ${usuarios}" th:attr="data-usuario-id=${usuario.id}">
+                            <td th:text="${usuario.id}">1</td>
+                            <td th:text="${usuario.username}">usuario1</td>
+                            <td th:text="${usuario.fullname}">Nombre Completo</td>
+                            <td th:text="${usuario.correo}">email@ejemplo.com</td>
+                            <td>
+                                <span th:if="${usuario.admin}" class="status-badge status-admin">Admin</span>
+                                <span th:if="${usuario.organizador and !usuario.admin}" class="status-badge status-organizador">Organizador</span>
+                                <span th:if="${!usuario.organizador and !usuario.admin}" class="status-badge status-usuario">Usuario</span>
+                            </td>
+                            <td>
+                                <div class="admin-actions">
+                                    <a th:href="@{'/otroperfil/' + ${usuario.id}}" class="btn-admin btn-edit">Editar</a>
+                                    <button class="btn-admin btn-delete" th:onclick="'eliminarUsuario(' + ${usuario.id} + ')'">Eliminar</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Eventos Tab -->
+            <div id="eventos" class="tab-content">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Organizador</th>
+                            <th>Fecha</th>
+                            <th>Precio</th>
+                            <th>Visualizaciones</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${eventos == null or #lists.isEmpty(eventos)}">
+                            <td colspan="7" class="no-data">
+                                <i class="fas fa-calendar-alt"></i>
+                                <h3>No hay eventos registrados</h3>
+                                <p>No se encontraron eventos en el sistema</p>
+                            </td>
+                        </tr>
+                        <tr th:each="evento : ${eventos}" th:attr="data-evento-id=${evento.id}">
+                            <td th:text="${evento.id}">1</td>
+                            <td th:text="${evento.nombre}">Evento Ejemplo</td>
+                            <td th:text="${organizadoresEventos[evento.id]}">organizador1</td>
+                            <td th:text="${#dates.format(evento.fecha, 'dd/MM/yyyy HH:mm')}">01/01/2024 10:00</td>
+                            <td th:text="${evento.precio} + '€'">50€</td>
+                            <td th:text="${evento.visualizaciones}">100</td>
+                            <td>
+                                <div class="admin-actions">
+                                    <a th:href="@{'/evento/' + ${evento.id}}" class="btn-admin btn-edit">Editar</a>
+                                    <button class="btn-admin btn-delete" th:onclick="'eliminarEvento(' + ${evento.id} + ')'">Eliminar</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Publicaciones Tab -->
+            <div id="publicaciones" class="tab-content">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Autor</th>
+                            <th>Evento</th>
+                            <th>Contenido</th>
+                            <th>Fecha</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${publicaciones == null or #lists.isEmpty(publicaciones)}">
+                            <td colspan="6" class="no-data">
+                                <i class="fas fa-file-alt"></i>
+                                <h3>No hay publicaciones registradas</h3>
+                                <p>No se encontraron publicaciones en el sistema</p>
+                            </td>
+                        </tr>
+                        <tr th:each="publicacion : ${publicaciones}" th:attr="data-publicacion-id=${publicacion.id}">
+                            <td th:text="${publicacion.id}">1</td>
+                            <td th:text="${autoresPublicaciones[publicacion.id]}">autor1</td>
+                            <td th:text="${eventosPublicaciones[publicacion.id]}">Evento Ejemplo</td>
+                            <td>
+                                <div class="content-preview" th:text="${publicacion.contenido}">Contenido de la publicación...</div>
+                            </td>
+                            <td th:text="${#dates.format(publicacion.getfcreacion(), 'dd/MM/yyyy HH:mm')}">01/01/2024 10:00</td>
+                            <td>
+                                <div class="admin-actions">
+                                    <a th:href="@{'/publicacion/' + ${publicacion.id}}" class="btn-admin btn-edit">Editar</a>
+                                    <button class="btn-admin btn-delete" th:onclick="'eliminarPublicacion(' + ${publicacion.id} + ')'">Eliminar</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Comentarios Tab -->
+            <div id="comentarios" class="tab-content">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Autor</th>
+                            <th>Publicación</th>
+                            <th>Contenido</th>
+                            <th>Fecha</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${comentarios == null or #lists.isEmpty(comentarios)}">
+                            <td colspan="6" class="no-data">
+                                <i class="fas fa-comments"></i>
+                                <h3>No hay comentarios registrados</h3>
+                                <p>No se encontraron comentarios en el sistema</p>
+                            </td>
+                        </tr>
+                        <tr th:each="comentario : ${comentarios}" th:attr="data-comentario-id=${comentario.id}">
+                            <td th:text="${comentario.id}">1</td>
+                            <td th:text="${autoresComentarios[comentario.id]}">autor1</td>
+                            <td th:text="${comentario.publicacion}">#1</td>
+                            <td>
+                                <div class="content-preview" th:text="${comentario.contenido}">Contenido del comentario...</div>
+                            </td>
+                            <td th:text="${#dates.format(comentario.getFcreacion(), 'dd/MM/yyyy HH:mm')}">01/01/2024 10:00</td>
+                            <td>
+                                <div class="admin-actions">
+                                    <a th:href="@{'/publicacion/' + ${comentario.publicacion}}" class="btn-admin btn-edit">Ver Publicación</a>
+                                    <button class="btn-admin btn-delete" th:onclick="'eliminarComentario(' + ${comentario.id} + ')'">Eliminar</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Categorías Tab -->
+            <div id="categorias" class="tab-content">
+                <!-- Formulario para crear nueva categoría -->
+                <div class="admin-form-section">
+                    <h3>➕ Crear Nueva Categoría</h3>
+                    <form id="categoriaForm" onsubmit="crearCategoria(event)">
+                        <div class="form-group">
+                            <input type="text" id="nombreCategoria" name="nombre" placeholder="Nombre de la categoría" required maxlength="50">
+                            <button type="submit" class="btn-admin btn-create">Crear Categoría</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Lista de categorías -->
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Eventos Asociados</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${categorias == null or #lists.isEmpty(categorias)}">
+                            <td colspan="4" class="no-data">
+                                <i class="fas fa-tags"></i>
+                                <h3>No hay categorías registradas</h3>
+                                <p>No se encontraron categorías en el sistema</p>
+                            </td>
+                        </tr>
+                        <tr th:each="categoria : ${categorias}" th:attr="data-categoria-id=${categoria.id}">
+                            <td th:text="${categoria.id}">1</td>
+                            <td th:text="${categoria.nombre}">Categoría</td>
+                            <td th:text="${eventosPorCategoria[categoria.id] != null ? eventosPorCategoria[categoria.id] : 0}">0</td>
+                            <td>
+                                <div class="admin-actions">
+                                    <button class="btn-admin btn-edit" th:data-categoria-id="${categoria.id}" th:data-categoria-nombre="${categoria.nombre}" onclick="editarCategoria(this)">Editar</button>
+                                    <button class="btn-admin btn-delete" th:onclick="'eliminarCategoria(' + ${categoria.id} + ')'">Eliminar</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    
+    <script>
+        // Tab functionality
+        function showTab(tabName, clickedElement) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.admin-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked tab
+            if (clickedElement) {
+                clickedElement.classList.add('active');
+            }
+        }
+        
+        // Delete functions
+        function eliminarUsuario(id) {
+            if (confirm('¿Estás seguro de que quieres eliminar este usuario?')) {
+                fetch(`/admin/usuario/${id}/eliminar`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Usuario eliminado exitosamente');
+                        location.reload();
+                    } else {
+                        alert('Error: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error eliminando el usuario');
+                });
+            }
+        }
+        
+        function eliminarEvento(id) {
+            if (confirm('¿Estás seguro de que quieres eliminar este evento?')) {
+                fetch(`/admin/evento/${id}/eliminar`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Evento eliminado exitosamente');
+                        location.reload();
+                    } else {
+                        alert('Error: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error eliminando el evento');
+                });
+            }
+        }
+        
+        function eliminarPublicacion(id) {
+            if (confirm('¿Estás seguro de que quieres eliminar esta publicación?')) {
+                fetch(`/admin/publicacion/${id}/eliminar`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Publicación eliminada exitosamente');
+                        location.reload();
+                    } else {
+                        alert('Error: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error eliminando la publicación');
+                });
+            }
+        }
+        
+        function eliminarComentario(id) {
+            if (confirm('¿Estás seguro de que quieres eliminar este comentario?')) {
+                fetch(`/admin/comentario/${id}/eliminar`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Comentario eliminado exitosamente');
+                        location.reload();
+                    } else {
+                        alert('Error: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error eliminando el comentario');
+                });
+            }
+        }
+        
+        // Categorías functions
+        function crearCategoria(event) {
+            event.preventDefault();
+            const nombre = document.getElementById('nombreCategoria').value.trim();
+            
+            if (!nombre) {
+                alert('Por favor ingresa un nombre para la categoría');
+                return;
+            }
+            
+            fetch('/admin/categoria/crear', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `nombre=${encodeURIComponent(nombre)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Categoría creada exitosamente');
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error creando la categoría');
+            });
+        }
+        
+        function editarCategoria(button) {
+            const id = button.getAttribute('data-categoria-id');
+            const nombreActual = button.getAttribute('data-categoria-nombre');
+            const nuevoNombre = prompt('Editar nombre de la categoría:', nombreActual);
+            
+            if (nuevoNombre === null) return; // Usuario canceló
+            
+            if (!nuevoNombre.trim()) {
+                alert('El nombre no puede estar vacío');
+                return;
+            }
+            
+            fetch('/admin/categoria/editar', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `id=${id}&nombre=${encodeURIComponent(nuevoNombre.trim())}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Categoría actualizada exitosamente');
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error actualizando la categoría');
+            });
+        }
+        
+        function eliminarCategoria(id) {
+            if (confirm('¿Estás seguro de que quieres eliminar esta categoría? Esta acción no se puede deshacer.')) {
+                fetch(`/admin/categoria/${id}/eliminar`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Categoría eliminada exitosamente');
+                        location.reload();
+                    } else {
+                        alert('Error: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error eliminando la categoría');
+                });
+            }
+        }
+        
+    </script>
+</body>
+</html>

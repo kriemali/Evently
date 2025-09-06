@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Publicación - Evently</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="crearpublicacion-page">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <div class="logo-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <h1 class="logo-text">EVENTLY</h1>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="/feed" class="nav-item">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="/buscador" class="nav-item">
+                <i class="fas fa-search"></i>
+                <span>Buscador</span>
+            </a>
+            <a href="/mensajeria" class="nav-item">
+                <i class="fas fa-comments"></i>
+                <span>Mensajería</span>
+            </a>
+            <a href="/perfil" class="nav-item">
+                <i class="fas fa-user"></i>
+                <span>Perfil</span>
+            </a>
+            <a href="/logout" class="nav-item logout">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Cerrar Sesión</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header del contenido principal -->
+        <div class="content-header">
+            <h2 class="content-title">
+                <i class="fas fa-pen"></i>
+                Crear Publicación
+            </h2>
+        </div>
+
+        <div class="create-publication-container">
+            <!-- Mensaje de error -->
+            <div th:if="${error}" class="alert alert-error">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span th:text="${error}"></span>
+            </div>
+
+            <!-- Verificar si hay eventos elegibles -->
+            <div th:if="${#lists.isEmpty(eventosElegibles)}" class="no-events-card">
+                <div class="no-events-icon">
+                    <i class="fas fa-calendar-times"></i>
+                </div>
+                <h3>No tienes eventos disponibles</h3>
+                <p>Para crear una publicación, necesitas haber participado en un evento que ya haya terminado y del cual no tengas una publicación previa.</p>
+                <a th:href="@{/feed}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Volver al Feed
+                </a>
+            </div>
+
+            <!-- Formulario de creación -->
+            <form th:if="${!#lists.isEmpty(eventosElegibles)}" action="/crearpublicacion/crear" method="post" enctype="multipart/form-data" id="publicacionForm" class="create-form">
+                
+                <!-- Selección de evento -->
+                <div class="form-group">
+                    <label for="eventoId" class="form-label">
+                        <i class="fas fa-target"></i>
+                        Selecciona el evento
+                    </label>
+                    <select id="eventoId" name="eventoId" class="form-select" required>
+                        <option value="">Selecciona un evento...</option>
+                        <option th:each="evento : ${eventosElegibles}" 
+                                th:value="${evento.id}" 
+                                th:text="${evento.nombre + ' - ' + #dates.format(evento.fecha, 'dd/MM/yyyy')}">
+                        </option>
+                    </select>
+                </div>
+
+                <!-- Contenido de la publicación -->
+                <div class="form-group">
+                    <label for="contenido" class="form-label">
+                        <i class="fas fa-edit"></i>
+                        Contenido de la publicación
+                    </label>
+                    <textarea id="contenido" 
+                              name="contenido" 
+                              class="form-textarea" 
+                              placeholder="Cuenta tu experiencia en el evento..."
+                              maxlength="255"
+                              required></textarea>
+                    <div class="char-counter" id="charCounter">0/255 caracteres</div>
+                </div>
+
+                <!-- Subida de imágenes -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-images"></i>
+                        Imágenes (máximo 5)
+                    </label>
+                    <div class="file-upload-area" id="fileUploadArea">
+                        <div class="file-upload-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <div class="file-upload-text">Haz clic para seleccionar imágenes</div>
+                        <div class="file-upload-subtext">o arrastra y suelta aquí</div>
+                        <input type="file" 
+                               id="imagenes" 
+                               name="imagenes" 
+                               class="file-input" 
+                               accept="image/*" 
+                               multiple>
+                    </div>
+                    <div class="image-previews" id="imagePreviews"></div>
+                </div>
+
+                <!-- Botones de acción -->
+                <div class="form-actions">
+                    <a th:href="@{/feed}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i>
+                        Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        <i class="fas fa-plus"></i>
+                        Crear Publicación
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Referencias a elementos del DOM
+        const contenidoTextarea = document.getElementById('contenido');
+        const charCounter = document.getElementById('charCounter');
+        const fileUploadArea = document.getElementById('fileUploadArea');
+        const fileInput = document.getElementById('imagenes');
+        const imagePreviews = document.getElementById('imagePreviews');
+        const submitBtn = document.getElementById('submitBtn');
+        const form = document.getElementById('publicacionForm');
+
+        let selectedFiles = [];
+
+        // Contador de caracteres
+        if (contenidoTextarea && charCounter) {
+            contenidoTextarea.addEventListener('input', function() {
+                const length = this.value.length;
+                charCounter.textContent = `${length}/255 caracteres`;
+                
+                if (length > 200) {
+                    charCounter.classList.add('warning');
+                } else {
+                    charCounter.classList.remove('warning');
+                }
+                
+                if (length >= 255) {
+                    charCounter.classList.add('error');
+                    charCounter.classList.remove('warning');
+                } else {
+                    charCounter.classList.remove('error');
+                }
+            });
+        }
+
+        // Manejo de archivos
+        if (fileUploadArea && fileInput) {
+            // Click en el área de subida
+            fileUploadArea.addEventListener('click', function() {
+                fileInput.click();
+            });
+
+            // Drag and drop
+            fileUploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.classList.add('dragover');
+            });
+
+            fileUploadArea.addEventListener('dragleave', function() {
+                this.classList.remove('dragover');
+            });
+
+            fileUploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+                handleFiles(e.dataTransfer.files);
+            });
+
+            // Cambio en el input de archivos
+            fileInput.addEventListener('change', function() {
+                handleFiles(this.files);
+            });
+        }
+
+        function handleFiles(files) {
+            // Convertir FileList a Array y combinar con archivos existentes
+            const newFiles = Array.from(files);
+            const totalFiles = selectedFiles.length + newFiles.length;
+
+            if (totalFiles > 5) {
+                alert('Solo puedes subir un máximo de 5 imágenes');
+                return;
+            }
+
+            // Agregar nuevos archivos
+            newFiles.forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    selectedFiles.push(file);
+                }
+            });
+
+            updateImagePreviews();
+            updateFileInput();
+        }
+
+        function updateImagePreviews() {
+            if (!imagePreviews) return;
+
+            imagePreviews.innerHTML = '';
+
+            selectedFiles.forEach((file, index) => {
+                const previewDiv = document.createElement('div');
+                previewDiv.className = 'image-preview';
+
+                const img = document.createElement('img');
+                img.src = URL.createObjectURL(file);
+                img.alt = `Preview ${index + 1}`;
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'remove-btn';
+                removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+                removeBtn.onclick = () => removeImage(index);
+
+                previewDiv.appendChild(img);
+                previewDiv.appendChild(removeBtn);
+                imagePreviews.appendChild(previewDiv);
+            });
+        }
+
+        function removeImage(index) {
+            selectedFiles.splice(index, 1);
+            updateImagePreviews();
+            updateFileInput();
+        }
+
+        function updateFileInput() {
+            if (!fileInput) return;
+
+            // Crear un nuevo DataTransfer para actualizar el input
+            const dt = new DataTransfer();
+            selectedFiles.forEach(file => {
+                dt.items.add(file);
+            });
+            fileInput.files = dt.files;
+        }
+
+        // Validación del formulario
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const eventoId = document.getElementById('eventoId')?.value;
+                const contenido = contenidoTextarea?.value?.trim();
+
+                if (!eventoId) {
+                    e.preventDefault();
+                    alert('Por favor selecciona un evento');
+                    return;
+                }
+
+                if (!contenido) {
+                    e.preventDefault();
+                    alert('Por favor escribe el contenido de la publicación');
+                    return;
+                }
+
+                if (contenido.length > 255) {
+                    e.preventDefault();
+                    alert('El contenido no puede exceder los 255 caracteres');
+                    return;
+                }
+
+                // Deshabilitar el botón de envío para evitar doble envío
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creando...';
+                }
+            });
+        }
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            // Trigger inicial del contador de caracteres
+            if (contenidoTextarea) {
+                contenidoTextarea.dispatchEvent(new Event('input'));
+            }
+        });
+    </script>
+</body>
+</html>

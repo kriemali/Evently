@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feed - Evently</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body class="feed-page">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <div class="logo-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <h1 class="logo-text">EVENTLY</h1>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="/feed" class="nav-item active">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="/buscador" class="nav-item">
+                <i class="fas fa-search"></i>
+                <span>Buscador</span>
+            </a>
+            <a href="/mensajeria" class="nav-item">
+                <i class="fas fa-comments"></i>
+                <span>Mensajería</span>
+            </a>
+            <a href="/perfil" class="nav-item">
+                <i class="fas fa-user"></i>
+                <span>Perfil</span>
+            </a>
+            <a th:if="${usuarioActual != null and usuarioActual.admin}" href="/admin" class="nav-item admin">
+                <i class="fas fa-cog"></i>
+                <span>Administración</span>
+            </a>
+            <a href="/logout" class="nav-item logout">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Cerrar Sesión</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header del contenido principal -->
+        <div class="content-header">
+            <h2 class="content-title">Feed de Evently</h2>
+            <div class="content-actions">
+                <a href="/crearevento" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Crear Evento
+                </a>
+            </div>
+        </div>
+
+        <!-- Mensajes de error -->
+        <div th:if="${error}" class="form-message error">
+            <span>⚠️</span>
+            <span th:text="${error}"></span>
+        </div>
+
+        <!-- Mensaje de éxito -->
+        <div th:if="${param.publicacionCreada}" class="form-message success">
+            <span>✅</span>
+            <span>¡Publicación creada exitosamente!</span>
+        </div>
+
+        <!-- Pestañas del Feed -->
+        <div class="feed-tabs">
+            <button class="tab-btn" th:classappend="${tipoFeed == 'eventos' or tipoFeed == null} ? 'active' : ''" 
+                    onclick="cambiarFeed('eventos')">
+                🎉 Eventos
+            </button>
+            <button class="tab-btn" th:classappend="${tipoFeed == 'publicaciones'} ? 'active' : ''" 
+                    onclick="cambiarFeed('publicaciones')">
+                📝 Publicaciones
+            </button>
+        </div>
+
+        <!-- Feed de Eventos -->
+        <div class="feed-content" id="feed-eventos" th:style="${tipoFeed == 'publicaciones'} ? 'display: none;' : ''">
+            <h2 class="feed-title">Eventos Disponibles</h2>
+            
+            <div th:if="${eventos != null and !eventos.isEmpty()}" class="events-grid">
+                <div th:each="evento : ${eventos}" class="event-card">
+                    <div class="event-header">
+                        <div class="event-header-left">
+                            <h3 th:text="${evento.nombre}" class="event-title">Nombre del Evento</h3>
+                            <div class="event-meta">
+                                <span class="event-date" th:text="${#dates.format(evento.fecha, 'dd/MM/yyyy HH:mm')}">Fecha</span>
+                                <span class="event-price" th:text="${evento.precio == 0 ? 'Gratis' : evento.precio + '€'}">Precio</span>
+                            </div>
+                        </div>
+                        <div class="event-header-right">
+                            <div class="event-organizer-badge">
+                                <span class="organizer-label">Organizado por:</span>
+                                <span class="organizer-name" th:text="${organizadoresEventos[evento.id]}">Organizador</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="event-description">
+                        <p th:text="${evento.descripcion}">Descripción del evento</p>
+                    </div>
+                    
+                    <!-- Carrusel de imágenes del evento -->
+                    <div class="event-images" th:attr="data-evento-id=${evento.id}">
+                        <!-- Mostrar carrusel si existen imágenes -->
+                        <div th:if="${imagenesEventos[evento.id] != null and !imagenesEventos[evento.id].isEmpty()}" 
+                             class="image-carousel" 
+                             th:attr="data-total-images=${#lists.size(imagenesEventos[evento.id])}">
+                            
+                            <!-- Contenedor de imágenes -->
+                            <div class="carousel-container">
+                                <div class="carousel-track">
+                                    <div th:each="imagen, iterStat : ${imagenesEventos[evento.id]}" 
+                                         class="carousel-slide"
+                                         th:classappend="${iterStat.index == 0} ? 'active' : ''">
+                                        <img th:src="@{'/imagen/' + ${imagen.imagenId}}" 
+                                             th:alt="'Imagen del evento ' + ${evento.nombre}" 
+                                             class="carousel-image"
+                                             loading="lazy">
+                                    </div>
+                                </div>
+                                
+                                <!-- Botones de navegación -->
+                                <div class="carousel-nav" th:if="${#lists.size(imagenesEventos[evento.id]) > 1}">
+                                    <button class="carousel-btn carousel-prev" onclick="changeSlide(this, -1)">
+                                        <span>‹</span>
+                                    </button>
+                                    <button class="carousel-btn carousel-next" onclick="changeSlide(this, 1)">
+                                        <span>›</span>
+                                    </button>
+                                </div>
+                                
+                                <!-- Indicadores -->
+                                <div class="carousel-indicators" th:if="${#lists.size(imagenesEventos[evento.id]) > 1}">
+                                    <span th:each="imagen, iterStat : ${imagenesEventos[evento.id]}" 
+                                          class="indicator"
+                                          th:classappend="${iterStat.index == 0} ? 'active' : ''"
+                                          th:onclick="'goToSlide(this, ' + ${iterStat.index} + ')'"></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Placeholder si no hay imágenes -->
+                        <div th:if="${imagenesEventos[evento.id] == null or imagenesEventos[evento.id].isEmpty()}" class="image-placeholder">
+                            <span>📷</span>
+                            <p>Sin imágenes disponibles</p>
+                        </div>
+                    </div>
+                    
+                    <div class="event-footer">
+                        <div class="event-actions">
+                            <a th:href="@{'/evento/' + ${evento.id}}" class="btn btn-outline btn-sm">Ver Detalles</a>
+                            <button th:if="${participacionEventos[evento.id]}" 
+                                    class="btn btn-secondary btn-sm btn-participar" 
+                                    th:attr="data-evento-id=${evento.id}"
+                                    onclick="toggleParticipacion(this)">
+                                ✓ Participando
+                            </button>
+                            <button th:unless="${participacionEventos[evento.id]}" 
+                                    class="btn btn-primary btn-sm btn-participar" 
+                                    th:attr="data-evento-id=${evento.id}"
+                                    onclick="toggleParticipacion(this)">
+                                Participar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div th:if="${eventos == null or eventos.isEmpty()}" class="no-events">
+                <div class="no-events-icon">🎉</div>
+                <h3>No hay eventos disponibles</h3>
+                <p>¡Sé el primero en crear un evento!</p>
+                <a href="/crearevento" class="btn btn-primary btn-lg">+ Crear Primer Evento</a>
+            </div>
+        </div>
+
+        <!-- Feed de Publicaciones -->
+        <div class="feed-content" id="feed-publicaciones" th:style="${tipoFeed != 'publicaciones'} ? 'display: none;' : ''">
+            <h2 class="feed-title">Publicaciones de Amigos</h2>
+            
+            <div th:if="${publicaciones != null and !publicaciones.isEmpty()}" class="publications-grid">
+                <div th:each="publicacion : ${publicaciones}" class="publication-card">
+                    <!-- Header de la publicación -->
+                    <div class="publication-header">
+                        <div class="publication-author">
+                            <a th:href="@{'/otroperfil/' + ${publicacion.autor}}" class="author-link">
+                                <span class="author-icon">👤</span>
+                                <span class="author-name" th:text="${autoresPublicaciones[publicacion.id]}">Autor</span>
+                            </a>
+                        </div>
+                        <div class="publication-meta">
+                            <span class="publication-date" th:text="${#dates.format(publicacion.getfcreacion(), 'dd/MM/yyyy HH:mm')}">Fecha</span>
+                            <div th:if="${eventosPublicaciones[publicacion.id] != null}" class="publication-event">
+                                <span class="event-label">Evento:</span>
+                                <a th:href="@{'/evento/' + ${publicacion.evento}}" class="event-link" 
+                                   th:text="${eventosPublicaciones[publicacion.id]}">Evento</a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Contenido de la publicación -->
+                    <div class="publication-content">
+                        <p th:text="${publicacion.contenido}">Contenido de la publicación</p>
+                    </div>
+                    
+                    <!-- Imágenes de la publicación -->
+                    <div class="publication-images" th:attr="data-publicacion-id=${publicacion.id}">
+                        <!-- Mostrar carrusel si existen imágenes -->
+                        <div th:if="${imagenesPublicaciones[publicacion.id] != null and !imagenesPublicaciones[publicacion.id].isEmpty()}" 
+                             class="image-carousel publication-carousel" 
+                             th:attr="data-total-images=${#lists.size(imagenesPublicaciones[publicacion.id])}">
+                            
+                            <!-- Contenedor de imágenes -->
+                            <div class="carousel-container">
+                                <div class="carousel-track">
+                                    <div th:each="imagen, iterStat : ${imagenesPublicaciones[publicacion.id]}" 
+                                         class="carousel-slide"
+                                         th:classappend="${iterStat.index == 0} ? 'active' : ''">
+                                        <img th:src="@{'/imagen/' + ${imagen.imagenId}}" 
+                                             th:alt="'Imagen de la publicación'" 
+                                             class="carousel-image"
+                                             loading="lazy">
+                                    </div>
+                                </div>
+                                
+                                <!-- Botones de navegación -->
+                                <div class="carousel-nav" th:if="${#lists.size(imagenesPublicaciones[publicacion.id]) > 1}">
+                                    <button class="carousel-btn carousel-prev" onclick="changeSlide(this, -1)">
+                                        <span>‹</span>
+                                    </button>
+                                    <button class="carousel-btn carousel-next" onclick="changeSlide(this, 1)">
+                                        <span>›</span>
+                                    </button>
+                                </div>
+                                
+                                <!-- Indicadores -->
+                                <div class="carousel-indicators" th:if="${#lists.size(imagenesPublicaciones[publicacion.id]) > 1}">
+                                    <span th:each="imagen, iterStat : ${imagenesPublicaciones[publicacion.id]}" 
+                                          class="indicator"
+                                          th:classappend="${iterStat.index == 0} ? 'active' : ''"
+                                          th:onclick="'goToSlide(this, ' + ${iterStat.index} + ')'"></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Placeholder si no hay imágenes -->
+                        <div th:if="${imagenesPublicaciones[publicacion.id] == null or imagenesPublicaciones[publicacion.id].isEmpty()}" 
+                             class="image-placeholder">
+                            <span>📷</span>
+                            <p>Sin imágenes</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Comentarios recientes -->
+                    <div class="publication-comments" th:if="${comentariosPublicaciones[publicacion.id] != null and !comentariosPublicaciones[publicacion.id].isEmpty()}">
+                        <h4 class="comments-title">Comentarios recientes:</h4>
+                        <div class="comments-list">
+                            <div th:each="comentario : ${comentariosPublicaciones[publicacion.id]}" class="comment-item">
+                                <span class="comment-author" th:text="${autoresComentarios[publicacion.id][comentario.id]}">Autor</span>
+                                <span class="comment-content" th:text="${comentario.contenido}">Contenido</span>
+                                <span class="comment-date" th:text="${#dates.format(comentario.getFcreacion(), 'dd/MM HH:mm')}">Fecha</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Footer de la publicación -->
+                    <div class="publication-footer">
+                        <div class="publication-actions">
+                            <button th:if="${likeadoPublicaciones[publicacion.id]}" 
+                                    class="btn btn-like btn-sm btn-liked" 
+                                    th:attr="data-publicacion-id=${publicacion.id}"
+                                    onclick="toggleLikePublicacion(this)">
+                                ❤️ <span th:text="${likesPublicaciones[publicacion.id]}">0</span>
+                            </button>
+                            <button th:unless="${likeadoPublicaciones[publicacion.id]}" 
+                                    class="btn btn-like btn-sm" 
+                                    th:attr="data-publicacion-id=${publicacion.id}"
+                                    onclick="toggleLikePublicacion(this)">
+                                🤍 <span th:text="${likesPublicaciones[publicacion.id]}">0</span>
+                            </button>
+                            <a th:href="@{'/publicacion/' + ${publicacion.id}}" class="btn btn-outline btn-sm">Ver Completa</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div th:if="${publicaciones == null or publicaciones.isEmpty()}" class="no-publications">
+                <div class="no-publications-icon">📝</div>
+                <h3>No hay publicaciones disponibles</h3>
+                <p>Tus amigos aún no han compartido publicaciones</p>
+                <a href="/crearpublicacion" class="btn btn-primary btn-lg">+ Crear Publicación</a>
+            </div>
+        </div>
+    </div>
+    </div> <!-- Cierre del main-content -->
+
+    <script>
+        const { createApp } = Vue;
+        
+        // Función para cambiar entre feeds
+        function cambiarFeed(tipo) {
+            // Actualizar URL sin recargar la página
+            const currentUrl = new URL(window.location);
+            currentUrl.searchParams.set('tipo', tipo);
+            window.history.pushState({}, '', currentUrl);
+            
+            // Recargar la página para obtener los datos correspondientes
+            window.location.reload();
+        }
+        
+        // Función para manejar likes de publicaciones
+        function toggleLikePublicacion(button) {
+            const publicacionId = button.getAttribute('data-publicacion-id');
+            const originalText = button.innerHTML;
+            const originalClass = button.className;
+            
+            // Deshabilitar botón y mostrar estado de carga
+            button.disabled = true;
+            button.innerHTML = '⏳ ...';
+            button.classList.add('loading');
+            
+            fetch(`/feed/publicacion/${publicacionId}/like`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Actualizar el botón según el nuevo estado
+                    const likeSpan = button.querySelector('span');
+                    if (data.likeado) {
+                        button.innerHTML = `❤️ <span>${data.cantidadLikes}</span>`;
+                        button.className = 'btn btn-like btn-sm btn-liked';
+                    } else {
+                        button.innerHTML = `🤍 <span>${data.cantidadLikes}</span>`;
+                        button.className = 'btn btn-like btn-sm';
+                    }
+                    
+                    // Mostrar mensaje de éxito temporal
+                    showMessage(data.message, 'success');
+                } else {
+                    // Restaurar estado original en caso de error
+                    button.innerHTML = originalText;
+                    button.className = originalClass;
+                    showMessage(data.error || 'Error al procesar la solicitud', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                // Restaurar estado original
+                button.innerHTML = originalText;
+                button.className = originalClass;
+                showMessage('Error de conexión', 'error');
+            })
+            .finally(() => {
+                // Re-habilitar botón
+                button.disabled = false;
+                button.classList.remove('loading');
+            });
+        }
+        
+        // Función global para manejar participación en eventos
+        function toggleParticipacion(button) {
+            const eventoId = button.getAttribute('data-evento-id');
+            const originalText = button.textContent;
+            const originalClass = button.className;
+            
+            // Deshabilitar botón y mostrar estado de carga
+            button.disabled = true;
+            button.textContent = '...';
+            button.classList.add('loading');
+            
+            fetch(`/feed/evento/${eventoId}/participar`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Actualizar el botón según el nuevo estado
+                    if (data.participa) {
+                        button.textContent = '✓ Participando';
+                        button.className = 'btn btn-secondary btn-sm btn-participar';
+                    } else {
+                        button.textContent = 'Participar';
+                        button.className = 'btn btn-primary btn-sm btn-participar';
+                    }
+                    
+                    // Mostrar mensaje de éxito temporal
+                    showMessage(data.message, 'success');
+                } else {
+                    // Restaurar estado original en caso de error
+                    button.textContent = originalText;
+                    button.className = originalClass;
+                    showMessage(data.error || 'Error al procesar la solicitud', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                // Restaurar estado original
+                button.textContent = originalText;
+                button.className = originalClass;
+                showMessage('Error de conexión', 'error');
+            })
+            .finally(() => {
+                // Re-habilitar botón
+                button.disabled = false;
+                button.classList.remove('loading');
+            });
+        }
+        
+        // Función para mostrar mensajes temporales
+        function showMessage(message, type) {
+            // Crear elemento de mensaje
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message-toast ${type}`;
+            messageDiv.textContent = message;
+            
+            // Estilos del mensaje
+            messageDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? 'var(--primary-color)' : 'var(--error-color)'};
+                color: var(--black);
+                padding: 12px 20px;
+                border-radius: 5px;
+                font-weight: bold;
+                z-index: 1000;
+                opacity: 0;
+                transform: translateX(100%);
+                transition: all 0.3s ease;
+            `;
+            
+            document.body.appendChild(messageDiv);
+            
+            // Animar entrada
+            setTimeout(() => {
+                messageDiv.style.opacity = '1';
+                messageDiv.style.transform = 'translateX(0)';
+            }, 10);
+            
+            // Remover después de 3 segundos
+            setTimeout(() => {
+                messageDiv.style.opacity = '0';
+                messageDiv.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (messageDiv.parentNode) {
+                        messageDiv.parentNode.removeChild(messageDiv);
+                    }
+                }, 300);
+            }, 3000);
+        }
+        
+        // Funciones globales para el carrusel
+        function changeSlide(button, direction) {
+            const carousel = button.closest('.image-carousel');
+            const slides = carousel.querySelectorAll('.carousel-slide');
+            const indicators = carousel.querySelectorAll('.indicator');
+            const currentActive = carousel.querySelector('.carousel-slide.active');
+            let currentIndex = Array.from(slides).indexOf(currentActive);
+            
+            // Calcular nuevo índice
+            let newIndex = currentIndex + direction;
+            if (newIndex >= slides.length) newIndex = 0;
+            if (newIndex < 0) newIndex = slides.length - 1;
+            
+            // Actualizar slides
+            slides[currentIndex].classList.remove('active');
+            slides[newIndex].classList.add('active');
+            
+            // Actualizar indicadores
+            if (indicators.length > 0) {
+                indicators[currentIndex].classList.remove('active');
+                indicators[newIndex].classList.add('active');
+            }
+        }
+        
+        function goToSlide(indicator, index) {
+            const carousel = indicator.closest('.image-carousel');
+            const slides = carousel.querySelectorAll('.carousel-slide');
+            const indicators = carousel.querySelectorAll('.indicator');
+            const currentActive = carousel.querySelector('.carousel-slide.active');
+            const currentIndex = Array.from(slides).indexOf(currentActive);
+            
+            if (currentIndex !== index) {
+                // Actualizar slides
+                slides[currentIndex].classList.remove('active');
+                slides[index].classList.add('active');
+                
+                // Actualizar indicadores
+                indicators[currentIndex].classList.remove('active');
+                indicators[index].classList.add('active');
+            }
+        }
+        
+        createApp({
+            data() {
+                return {
+                    eventos: []
+                }
+            },
+            mounted() {
+                this.inicializarImagenes();
+                this.inicializarCarruseles();
+            },
+            methods: {
+                inicializarImagenes() {
+                    // Manejo de errores de carga de imágenes
+                    const imagenes = document.querySelectorAll('.carousel-image');
+                    
+                    imagenes.forEach(img => {
+                        img.addEventListener('error', (e) => {
+                            console.error('Error cargando imagen:', e.target.src);
+                            e.target.style.display = 'none';
+                            
+                            // Mostrar mensaje de error
+                            const errorDiv = document.createElement('div');
+                            errorDiv.className = 'image-error';
+                            errorDiv.innerHTML = '<span>❌</span><p>Error cargando imagen</p>';
+                            e.target.parentNode.appendChild(errorDiv);
+                        });
+                        
+                        img.addEventListener('load', (e) => {
+                            e.target.style.opacity = '1';
+                        });
+                    });
+                },
+                
+                inicializarCarruseles() {
+                    // Añadir navegación por teclado
+                    const carruseles = document.querySelectorAll('.image-carousel');
+                    
+                    carruseles.forEach(carousel => {
+                        carousel.addEventListener('keydown', (e) => {
+                            if (e.key === 'ArrowLeft') {
+                                const prevBtn = carousel.querySelector('.carousel-prev');
+                                if (prevBtn) changeSlide(prevBtn, -1);
+                            } else if (e.key === 'ArrowRight') {
+                                const nextBtn = carousel.querySelector('.carousel-next');
+                                if (nextBtn) changeSlide(nextBtn, 1);
+                            }
+                        });
+                        
+                        // Hacer el carrusel focusable para navegación por teclado
+                        carousel.setAttribute('tabindex', '0');
+                    });
+                }
+            }
+        }).mount('.feed-page');
+    </script>
+
+    <style>
+        /* Feed específico - usando la paleta de colores de la aplicación */
+        .feed-page {
+            font-family: Arial, sans-serif;
+        }
+
+        /* Estilos para las pestañas del feed */
+        .feed-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            padding: 0 20px;
+        }
+
+        .tab-btn {
+            background: var(--dark-gray);
+            color: var(--white);
+            border: 2px solid var(--medium-gray);
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 150px;
+        }
+
+        .tab-btn:hover {
+            background: var(--medium-gray);
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: var(--primary-color);
+            color: var(--black);
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .feed-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 0 20px;
+        }
+
+        .feed-nav {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .feed-title {
+            text-align: center;
+            color: var(--white);
+            margin-bottom: 30px;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 25px;
+            padding: 0 20px;
+        }
+
+        .event-card {
+            background: rgba(34, 34, 34, 0.9);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid var(--primary-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .event-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.2);
+            border-color: var(--primary-color);
+        }
+
+        .event-header {
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--medium-gray);
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .event-header-left {
+            flex: 1;
+        }
+
+        .event-header-right {
+            flex-shrink: 0;
+        }
+
+        .event-title {
+            color: var(--primary-color);
+            font-size: 1.4rem;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .event-meta {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .event-organizer-badge {
+            background: var(--dark-gray);
+            border: 1px solid var(--primary-color);
+            border-radius: 8px;
+            padding: 8px 12px;
+            text-align: right;
+            min-width: 150px;
+        }
+
+        .organizer-label {
+            display: block;
+            color: var(--light-gray);
+            font-size: 0.75rem;
+            margin-bottom: 2px;
+        }
+
+        .organizer-name {
+            display: block;
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .event-date {
+            color: var(--light-gray);
+            font-size: 0.9rem;
+            background: var(--dark-gray);
+            padding: 4px 8px;
+            border-radius: 5px;
+            border: 1px solid var(--medium-gray);
+        }
+
+        .event-price {
+            background: var(--primary-color);
+            color: var(--black);
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .event-description {
+            margin-bottom: 15px;
+        }
+
+        .event-description p {
+            color: var(--white);
+            line-height: 1.5;
+            background: var(--dark-gray);
+            padding: 10px;
+            border-radius: 5px;
+            border-left: 3px solid var(--primary-color);
+        }
+
+        .event-images {
+            margin-bottom: 15px;
+            min-height: 200px;
+        }
+
+        /* Estilos del carrusel */
+        .image-carousel {
+            position: relative;
+            width: 100%;
+            height: 300px; /* Aumentamos la altura para formato cuadrado */
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid var(--medium-gray);
+            background: var(--dark-gray);
+        }
+
+        .carousel-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .carousel-track {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .carousel-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .carousel-slide.active {
+            opacity: 1;
+        }
+
+        .carousel-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+        }
+
+        /* Botones de navegación */
+        .carousel-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .carousel-btn {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            pointer-events: all;
+        }
+
+        .carousel-btn:hover {
+            background: var(--primary-color);
+            color: var(--black);
+            transform: scale(1.1);
+        }
+
+        .carousel-prev {
+            margin-left: 10px;
+        }
+
+        .carousel-next {
+            margin-right: 10px;
+        }
+
+        /* Indicadores */
+        .carousel-indicators {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .indicator.active {
+            background: var(--primary-color);
+            transform: scale(1.2);
+        }
+
+        .indicator:hover {
+            background: var(--primary-color);
+        }
+
+        .image-placeholder, .image-error {
+            background: var(--dark-gray);
+            border: 2px dashed var(--medium-gray);
+            border-radius: 5px;
+            padding: 15px;
+            text-align: center;
+            color: var(--light-gray);
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .image-placeholder:hover, .image-error:hover {
+            border-color: var(--primary-color);
+        }
+
+        .image-placeholder span, .image-error span {
+            font-size: 1.5rem;
+            display: block;
+            margin-bottom: 8px;
+            color: var(--primary-color);
+        }
+
+        .image-error {
+            background: rgba(255, 68, 68, 0.1);
+            border-color: var(--error-color);
+        }
+
+        .image-error span {
+            color: var(--error-color);
+        }
+
+        .event-footer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-top: 1px solid var(--medium-gray);
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-participar.loading {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-participar:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--medium-gray);
+            color: var(--white);
+            border: 1px solid var(--light-gray);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--light-gray);
+            color: var(--black);
+        }
+
+        .no-events {
+            text-align: center;
+            color: var(--white);
+            padding: 60px 20px;
+            background: rgba(34, 34, 34, 0.9);
+            border-radius: 10px;
+            border: 1px solid var(--primary-color);
+            margin: 0 20px;
+        }
+
+        .no-events-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        .no-events h3 {
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+            color: var(--primary-color);
+        }
+
+        .no-events p {
+            color: var(--light-gray);
+            margin-bottom: 30px;
+        }
+
+        /* Estilos para el feed de publicaciones */
+        .publications-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            padding: 0 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .publication-card {
+            background: rgba(34, 34, 34, 0.9);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid var(--primary-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .publication-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.2);
+            border-color: var(--primary-color);
+        }
+
+        .publication-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--medium-gray);
+            padding-bottom: 10px;
+        }
+
+        .publication-author {
+            display: flex;
+            align-items: center;
+        }
+
+        .author-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: var(--primary-color);
+            font-weight: bold;
+            transition: color 0.3s ease;
+        }
+
+        .author-link:hover {
+            color: var(--white);
+        }
+
+        .author-icon {
+            font-size: 1.2rem;
+        }
+
+        .publication-meta {
+            text-align: right;
+            font-size: 0.85rem;
+        }
+
+        .publication-date {
+            color: var(--light-gray);
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .publication-event {
+            background: var(--dark-gray);
+            padding: 4px 8px;
+            border-radius: 5px;
+            border: 1px solid var(--medium-gray);
+        }
+
+        .event-label {
+            color: var(--light-gray);
+            font-size: 0.75rem;
+        }
+
+        .event-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+
+        .event-link:hover {
+            color: var(--white);
+        }
+
+        .publication-content {
+            margin-bottom: 15px;
+        }
+
+        .publication-content p {
+            color: var(--white);
+            line-height: 1.5;
+            background: var(--dark-gray);
+            padding: 12px;
+            border-radius: 5px;
+            border-left: 3px solid var(--primary-color);
+            margin: 0;
+        }
+
+        .publication-images {
+            margin-bottom: 15px;
+            min-height: 150px;
+        }
+
+        .publication-carousel {
+            height: 400px; /* Altura aumentada para mostrar imagen completa */
+        }
+
+        .publication-comments {
+            margin-bottom: 15px;
+            background: var(--dark-gray);
+            border-radius: 5px;
+            padding: 10px;
+            border: 1px solid var(--medium-gray);
+        }
+
+        .comments-title {
+            color: var(--primary-color);
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .comments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .comment-item {
+            background: rgba(34, 34, 34, 0.5);
+            padding: 8px;
+            border-radius: 5px;
+            border-left: 2px solid var(--primary-color);
+        }
+
+        .comment-author {
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 0.8rem;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .comment-content {
+            color: var(--white);
+            font-size: 0.85rem;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .comment-date {
+            color: var(--light-gray);
+            font-size: 0.75rem;
+        }
+
+        .publication-footer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-top: 1px solid var(--medium-gray);
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+
+        .publication-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn-like {
+            background: var(--dark-gray);
+            color: var(--white);
+            border: 1px solid var(--medium-gray);
+            transition: all 0.3s ease;
+        }
+
+        .btn-like:hover:not(:disabled) {
+            background: var(--medium-gray);
+            border-color: var(--primary-color);
+        }
+
+        .btn-like.btn-liked {
+            background: rgba(255, 68, 68, 0.2);
+            border-color: #ff4444;
+            color: #ff4444;
+        }
+
+        .btn-like.btn-liked:hover:not(:disabled) {
+            background: rgba(255, 68, 68, 0.3);
+        }
+
+        .btn-like.loading {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .no-publications {
+            text-align: center;
+            color: var(--white);
+            padding: 60px 20px;
+            background: rgba(34, 34, 34, 0.9);
+            border-radius: 10px;
+            border: 1px solid var(--primary-color);
+            margin: 0 20px;
+        }
+
+        .no-publications-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        .no-publications h3 {
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+            color: var(--primary-color);
+        }
+
+        .no-publications p {
+            color: var(--light-gray);
+            margin-bottom: 30px;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .events-grid {
+                grid-template-columns: 1fr;
+                padding: 0 10px;
+            }
+
+            .publications-grid {
+                padding: 0 10px;
+                max-width: 100%;
+            }
+
+            .feed-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .feed-nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .feed-tabs {
+                flex-direction: column;
+                gap: 10px;
+                padding: 0 10px;
+            }
+
+            .tab-btn {
+                min-width: auto;
+                width: 100%;
+            }
+
+            .event-actions, .publication-actions {
+                justify-content: center;
+            }
+
+            .event-header, .publication-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .event-header-right {
+                align-self: flex-end;
+            }
+
+            .publication-meta {
+                text-align: left;
+            }
+
+            .event-organizer-badge {
+                min-width: auto;
+                text-align: center;
+            }
+
+            .event-meta {
+                flex-direction: column;
+                gap: 8px;
+                align-items: stretch;
+            }
+
+            .no-events, .no-publications {
+                margin: 0 10px;
+            }
+
+            .image-carousel {
+                height: 250px; /* Mantener proporción cuadrada en móvil */
+            }
+
+            .publication-carousel {
+                height: 300px; /* Altura apropiada para móvil */
+            }
+
+            .carousel-btn {
+                width: 35px;
+                height: 35px;
+                font-size: 1.2rem;
+            }
+
+            .publication-card {
+                padding: 15px;
+            }
+
+            .comment-item {
+                padding: 6px;
+            }
+
+            .comment-author, .comment-content {
+                font-size: 0.8rem;
+            }
+
+            .comment-date {
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</body>
+</html>

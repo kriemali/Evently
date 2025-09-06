@@ -1,0 +1,55 @@
+# Pipeline de CI/CD para GitLab
+# Este archivo configura el pipeline automático para GitLab
+
+stages:
+  - test
+  - build
+  - deploy
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+  MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version"
+
+# Cache para Maven
+cache:
+  paths:
+    - .m2/repository/
+    - target/
+
+# Etapa de pruebas
+test:
+  stage: test
+  image: openjdk:21-jdk-slim
+  script:
+    - ./mvnw clean test
+  only:
+    - merge_requests
+    - main
+
+# Etapa de construcción
+build:
+  stage: build
+  image: openjdk:21-jdk-slim
+  script:
+    - ./mvnw clean package -DskipTests
+    - ls -la target/
+  artifacts:
+    paths:
+      - target/*.jar
+    expire_in: 1 hour
+  only:
+    - main
+
+# Etapa de despliegue (manual)
+deploy_render:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache curl
+  script:
+    - echo "Despliegue en Render completado automáticamente"
+    - echo "La aplicación está disponible en: https://tu-app.onrender.com"
+  when: manual
+  only:
+    - main
+  allow_failure: false

@@ -1,0 +1,2796 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${evento.nombre + ' - Evently'}">Evento - Evently</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body class="evento-page">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <div class="logo-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <h1 class="logo-text">EVENTLY</h1>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="/feed" class="nav-item">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="/buscador" class="nav-item">
+                <i class="fas fa-search"></i>
+                <span>Buscador</span>
+            </a>
+            <a href="/mensajeria" class="nav-item">
+                <i class="fas fa-comments"></i>
+                <span>Mensajería</span>
+            </a>
+            <a href="/perfil" class="nav-item">
+                <i class="fas fa-user"></i>
+                <span>Perfil</span>
+            </a>
+            <a th:if="${usuarioActual != null and usuarioActual.admin}" href="/admin" class="nav-item admin">
+                <i class="fas fa-cog"></i>
+                <span>Administración</span>
+            </a>
+            <a href="/logout" class="nav-item logout">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Cerrar Sesión</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="page-container">
+
+        <!-- Mensajes de error -->
+        <div th:if="${error}" class="form-message error">
+            <span>⚠️</span>
+            <span th:text="${error}"></span>
+        </div>
+
+        <!-- Contenido del Evento -->
+        <div th:if="${evento != null}" class="evento-content">
+            <!-- Información principal del evento -->
+            <div class="evento-main-info">
+                <div class="evento-title-section">
+                    <div class="evento-title-container">
+                        <h1 th:text="${evento.nombre}" class="evento-title">Nombre del Evento</h1>
+                    </div>
+                    <div class="evento-title-actions">
+                        <!-- Botón de participar junto al título -->
+                        <button th:if="${usuarioParticipa and !eventoRealizado}" 
+                                class="btn btn-secondary btn-lg btn-participar" 
+                                th:attr="data-evento-id=${evento.id}"
+                                onclick="toggleParticipacion(this)">
+                            ✓ Participando
+                        </button>
+                        <button th:if="${!usuarioParticipa and !eventoRealizado}" 
+                                class="btn btn-primary btn-lg btn-participar" 
+                                th:attr="data-evento-id=${evento.id}"
+                                onclick="toggleParticipacion(this)">
+                            Participar
+                        </button>
+                        <button th:if="${eventoRealizado}" 
+                                class="btn btn-disabled btn-lg" 
+                                disabled>
+                            Evento Realizado
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Categorías del evento en línea separada -->
+                <div th:if="${categorias != null and !categorias.isEmpty()}" class="evento-categorias-line">
+                    <span class="categorias-label">🏷️ Categorías:</span>
+                    <span th:each="categoria : ${categorias}" 
+                          class="categoria-badge-mini" 
+                          th:text="${categoria.nombre}">Categoría</span>
+                </div>
+                
+                <div class="evento-badges">
+                    <span class="evento-badge precio" th:text="${evento.precio == 0 ? 'Gratis' : evento.precio + '€'}">Precio</span>
+                    <span class="evento-badge visualizaciones" th:text="${evento.visualizaciones + ' visualizaciones'}">0 visualizaciones</span>
+                </div>
+                
+                <div class="evento-meta-info">
+                    <div class="meta-item">
+                        <span class="meta-label">📅 Fecha:</span>
+                        <span class="meta-value" th:text="${#dates.format(evento.fecha, 'dd/MM/yyyy HH:mm')}">Fecha</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">👤 Organizador:</span>
+                        <span class="meta-value" th:text="${organizador != null ? organizador.fullname + ' (@' + organizador.username + ')' : 'Usuario desconocido'}">Organizador</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">👥 Participantes:</span>
+                        <span class="meta-value" id="participantes-count" th:text="${numParticipantes}">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Descripción del evento -->
+            <div class="evento-description">
+                <h3>Descripción</h3>
+                <p th:text="${evento.descripcion}">Descripción del evento</p>
+            </div>
+
+            <!-- Categorías del evento -->
+            <div th:if="${categorias != null and !categorias.isEmpty()}" class="evento-categorias">
+                <h3>🏷️ Categorías del Evento</h3>
+                <div class="categorias-list">
+                    <span th:each="categoria : ${categorias}" 
+                          class="categoria-tag" 
+                          th:text="${categoria.nombre}">Categoría</span>
+                </div>
+                <p class="categorias-help">Estas categorías ayudan a clasificar y encontrar este evento</p>
+            </div>
+            
+            <!-- Mensaje cuando no hay categorías -->
+            <div th:if="${categorias == null or categorias.isEmpty()}" class="evento-categorias evento-sin-categorias">
+                <h3>🏷️ Categorías del Evento</h3>
+                <div class="sin-categorias-message">
+                    <span class="sin-categorias-icon">📂</span>
+                    <p>Este evento no tiene categorías asignadas</p>
+                    <small>Las categorías ayudan a otros usuarios a encontrar eventos similares</small>
+                </div>
+            </div>
+
+            <!-- Lista simple de imágenes del evento -->
+            <div class="evento-images">
+                <h3>Imágenes del Evento</h3>
+                
+                <!-- Mostrar lista de imágenes si existen -->
+                <div th:if="${imagenes != null and !imagenes.isEmpty()}" class="images-list">
+                    <div th:each="imagen : ${imagenes}" class="image-item">
+                        <img th:src="@{'/imagen/' + ${imagen.imagenId}}" 
+                             th:alt="'Imagen del evento ' + ${evento.nombre}" 
+                             class="event-image"
+                             loading="lazy">
+                    </div>
+                </div>
+                
+                <!-- Placeholder si no hay imágenes -->
+                <div th:if="${imagenes == null or imagenes.isEmpty()}" class="image-placeholder">
+                    <span>📷</span>
+                    <p>Sin imágenes disponibles</p>
+                </div>
+            </div>
+
+            <!-- Publicaciones del evento (solo para participantes) -->
+            <div th:if="${usuarioParticipa}" class="evento-publicaciones">
+                <h3>📝 Publicaciones del Evento</h3>
+                
+                <!-- Mostrar publicaciones si existen -->
+                <div th:if="${publicacionesEvento != null and !publicacionesEvento.isEmpty()}" class="publicaciones-grid">
+                    <div th:each="publicacion : ${publicacionesEvento}" class="publicacion-card" th:onclick="'verificarAmistadYVerPublicacion(' + ${publicacion.id} + ', ' + ${publicacion.autor} + ')'">
+                        <!-- Imagen de la publicación si existe -->
+                        <div th:if="${primeraImagenPorPublicacion[publicacion.id] != null}" class="publicacion-imagen">
+                            <img th:src="@{'/imagen/' + ${primeraImagenPorPublicacion[publicacion.id]}}" 
+                                 th:alt="'Imagen de la publicación'"
+                                 class="publicacion-img">
+                        </div>
+                        
+                        <!-- Contenido de la publicación -->
+                        <div class="publicacion-content">
+                            <div class="publicacion-header">
+                                <div class="publicacion-autor">
+                                    <span class="autor-nombre" th:text="${autoresPublicaciones[publicacion.autor] != null ? autoresPublicaciones[publicacion.autor].fullname : 'Usuario desconocido'}">Autor</span>
+                                    <span class="autor-username" th:text="'@' + ${autoresPublicaciones[publicacion.autor] != null ? autoresPublicaciones[publicacion.autor].username : 'desconocido'}">@username</span>
+                                </div>
+                            </div>
+                            <div class="publicacion-texto">
+                                <p th:text="${#strings.abbreviate(publicacion.contenido, 100)}">Contenido de la publicación</p>
+                            </div>
+                            <div class="publicacion-meta">
+                                <span class="publicacion-fecha">Haz clic para ver</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mensaje cuando no hay publicaciones -->
+                <div th:if="${publicacionesEvento == null or publicacionesEvento.isEmpty()}" class="no-publicaciones">
+                    <div class="no-publicaciones-icon">📝</div>
+                    <p>No hay publicaciones sobre este evento aún</p>
+                    <small>Los participantes pueden crear publicaciones para compartir experiencias</small>
+                </div>
+            </div>
+
+            <!-- Acciones del evento -->
+            <div class="evento-actions">
+                <!-- Botón para ver participantes (solo para participantes) -->
+                <button th:if="${usuarioParticipa}" 
+                        class="btn btn-outline btn-lg" 
+                        onclick="mostrarParticipantes()">
+                    👥 Ver Participantes (<span id="participantes-count-btn" th:text="${numParticipantes}">0</span>)
+                </button>
+
+                <!-- Botón de editar (solo para organizador y admin) -->
+                <button th:if="${puedeEditar}" 
+                        class="btn btn-warning btn-lg"
+                        th:attr="data-evento-id=${evento.id}"
+                        onclick="abrirPopupEdicion(this)">
+                    ✏️ Editar Evento
+                </button>
+            </div>
+
+            <!-- Lista de participantes (inicialmente oculta) -->
+            <div class="participantes-section" id="participantes-section" style="display: none;">
+                <h3>Lista de Participantes</h3>
+                <div class="participantes-list" id="participantes-list">
+                    <!-- Se carga dinámicamente con JavaScript -->
+                </div>
+                <button class="btn btn-text" onclick="ocultarParticipantes()">Ocultar lista</button>
+            </div>
+        </div>
+
+        <!-- Mensaje si el evento no existe -->
+        <div th:if="${evento == null}" class="no-evento">
+            <div class="no-evento-icon">❌</div>
+            <h3>Evento no encontrado</h3>
+            <p>El evento que buscas no existe o ha sido eliminado.</p>
+            <a href="/feed" class="btn btn-primary btn-lg">Volver al Feed</a>
+        </div>
+
+        <!-- Popup de edición de evento -->
+        <div id="popup-edicion" class="popup-overlay" style="display: none;">
+            <div class="popup-content">
+                <div class="popup-header">
+                    <h2>✏️ Editar Evento</h2>
+                    <button class="popup-close" onclick="cerrarPopupEdicion()">✕</button>
+                </div>
+                
+                <form id="form-edicion" enctype="multipart/form-data">
+                    <div class="popup-body">
+                        <!-- Nombre del evento -->
+                        <div class="form-group">
+                            <label for="edit-nombre">Nombre del evento *</label>
+                            <input type="text" id="edit-nombre" name="nombre" required maxlength="100">
+                        </div>
+                        
+                        <!-- Precio -->
+                        <div class="form-group">
+                            <label for="edit-precio">Precio (€) *</label>
+                            <input type="number" id="edit-precio" name="precio" min="0" step="0.01" required>
+                        </div>
+                        
+                        <!-- Descripción -->
+                        <div class="form-group">
+                            <label for="edit-descripcion">Descripción *</label>
+                            <textarea id="edit-descripcion" name="descripcion" required maxlength="500" rows="4"></textarea>
+                        </div>
+                        
+                        <!-- Imágenes actuales -->
+                        <div class="form-group">
+                            <label>Imágenes actuales</label>
+                            <div id="imagenes-actuales" class="imagenes-grid">
+                                <!-- Se cargan dinámicamente -->
+                            </div>
+                        </div>
+                        
+                        <!-- Añadir nuevas imágenes -->
+                        <div class="form-group">
+                            <label for="edit-imagenes">Añadir nuevas imágenes</label>
+                            <input type="file" id="edit-imagenes" name="imagenes" multiple accept="image/*">
+                            <small class="form-help">Puedes seleccionar múltiples imágenes. Formatos: JPG, PNG, GIF</small>
+                        </div>
+                        
+                        <!-- Preview de nuevas imágenes -->
+                        <div id="preview-nuevas-imagenes" class="imagenes-grid" style="display: none;">
+                            <!-- Se muestran las imágenes seleccionadas -->
+                        </div>
+                        
+                        <!-- Gestión de categorías -->
+                        <div class="form-group">
+                            <label>Categorías del Evento</label>
+                            <div class="categorias-edicion">
+                                <!-- Categorías seleccionadas -->
+                                <div id="categorias-seleccionadas" class="categorias-seleccionadas">
+                                    <!-- Se cargan dinámicamente -->
+                                </div>
+                                
+                                <!-- Selector de categorías -->
+                                <div class="categorias-selector">
+                                    <input type="text" id="buscar-categoria" placeholder="Buscar o crear categoría..." 
+                                           class="form-control" autocomplete="off">
+                                    <div id="sugerencias-categorias" class="sugerencias-categorias" style="display: none;">
+                                        <!-- Se cargan dinámicamente -->
+                                    </div>
+                                </div>
+                                
+                                <!-- Botón para crear nueva categoría -->
+                                <button type="button" class="btn btn-outline btn-sm" onclick="mostrarModalNuevaCategoria()">
+                                    ➕ Crear Nueva Categoría
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                    
+                    <div class="popup-footer">
+                        <div class="popup-footer-left">
+                            <button type="button" class="btn btn-danger" id="btn-borrar-evento" onclick="confirmarBorrarEvento()">
+                                <span id="btn-borrar-text">🗑️ Borrar Evento</span>
+                                <span id="btn-borrar-loading" style="display: none;">⏳ Borrando...</span>
+                            </button>
+                        </div>
+                        <div class="popup-footer-right">
+                            <button type="button" class="btn btn-text" onclick="cerrarPopupEdicion()">Cancelar</button>
+                            <button type="button" class="btn btn-primary" id="btn-guardar" onclick="guardarCambiosEvento()">
+                                <span id="btn-guardar-text">💾 Guardar Cambios</span>
+                                <span id="btn-guardar-loading" style="display: none;">⏳ Guardando...</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Popup de confirmación para borrar evento -->
+        <div id="popup-borrar-evento" class="popup-overlay" style="display: none;">
+            <div class="popup-content popup-borrar">
+                <div class="popup-header">
+                    <h2>⚠️ Confirmar Borrado</h2>
+                    <button class="popup-close" onclick="cerrarPopupBorrar()">✕</button>
+                </div>
+                
+                <div class="popup-body">
+                    <div class="warning-message">
+                        <p><strong>¡Atención!</strong> Estás a punto de borrar permanentemente este evento.</p>
+                        <p>Esta acción <strong>NO SE PUEDE DESHACER</strong> y eliminará:</p>
+                        <ul>
+                            <li>📅 El evento completo</li>
+                            <li>📸 Todas las imágenes asociadas</li>
+                            <li>📝 Todas las publicaciones relacionadas</li>
+                            <li>💬 Todos los comentarios en esas publicaciones</li>
+                            <li>👥 Todas las participaciones confirmadas</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password-confirmar">Para confirmar, introduce tu contraseña:</label>
+                        <input type="password" id="password-confirmar" placeholder="Tu contraseña actual" required>
+                        <small class="form-help">Necesitamos verificar tu identidad antes de proceder</small>
+                    </div>
+                    
+                    <div id="error-password" class="error-message" style="display: none;">
+                        <span>❌ Contraseña incorrecta. Inténtalo de nuevo.</span>
+                    </div>
+                </div>
+                
+                <div class="popup-footer">
+                    <button type="button" class="btn btn-text" onclick="cerrarPopupBorrar()">Cancelar</button>
+                    <button type="button" class="btn btn-danger" id="btn-confirmar-borrar" onclick="borrarEventoConfirmado()">
+                        <span id="btn-confirmar-text">🗑️ Sí, Borrar Definitivamente</span>
+                        <span id="btn-confirmar-loading" style="display: none;">⏳ Borrando...</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Modal para crear nueva categoría -->
+        <div id="modal-nueva-categoria" class="modal-overlay" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>➕ Crear Nueva Categoría</h3>
+                    <button class="modal-close" onclick="cerrarModalNuevaCategoria()">✕</button>
+                </div>
+                
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="nombre-nueva-categoria">Nombre de la categoría *</label>
+                        <input type="text" id="nombre-nueva-categoria" placeholder="Ej: Música, Deportes, Tecnología..." 
+                               maxlength="50" required>
+                        <small class="form-help">El nombre debe ser único y descriptivo</small>
+                    </div>
+                    
+                    <div id="error-nueva-categoria" class="error-message" style="display: none;">
+                        <span>❌ <span id="error-text"></span></span>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-text" onclick="cerrarModalNuevaCategoria()">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="btn-crear-categoria" onclick="crearNuevaCategoria()">
+                        <span id="btn-crear-text">💾 Crear Categoría</span>
+                        <span id="btn-crear-loading" style="display: none;">⏳ Creando...</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+    
+    <!-- Script para pasar datos del servidor al JavaScript -->
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        window.eventoData = {
+            categorias: /*[[${categorias}]]*/ [],
+            todasLasCategorias: /*[[${todasLasCategorias}]]*/ []
+        };
+        console.log('Datos del servidor:', window.eventoData);
+        /*]]>*/
+    </script>
+    
+    <script>
+        const { createApp } = Vue;
+
+        // Función para verificar amistad y ver publicación
+        function verificarAmistadYVerPublicacion(publicacionId, autorId) {
+            // Verificar si el autor es el usuario actual
+            const usuarioActualId = /*[[${usuarioActual.id}]]*/ null;
+            if (autorId === usuarioActualId) {
+                // Si es el propio usuario, ir directamente a la publicación
+                window.location.href = `/publicacion/${publicacionId}`;
+                return;
+            }
+            
+            // Verificar si son amigos
+            fetch(`/perfil/verificar-amistad/${autorId}`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.sonAmigos) {
+                    // Son amigos, ir a la publicación
+                    window.location.href = `/publicacion/${publicacionId}`;
+                } else {
+                    // No son amigos, ir al perfil para solicitar amistad
+                    window.location.href = `/otroperfil/${autorId}`;
+                }
+            })
+            .catch(error => {
+                console.error('Error verificando amistad:', error);
+                // En caso de error, ir al perfil del usuario
+                window.location.href = `/otroperfil/${autorId}`;
+            });
+        }
+
+        // Función global para manejar participación en eventos
+        function toggleParticipacion(button) {
+            const eventoId = button.getAttribute('data-evento-id');
+            const originalText = button.textContent;
+            const originalClass = button.className;
+            
+            // Deshabilitar botón y mostrar estado de carga
+            button.disabled = true;
+            button.textContent = '...';
+            button.classList.add('loading');
+            
+            fetch(`/evento/${eventoId}/participar`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Actualizar el botón según el nuevo estado
+                    if (data.participa) {
+                        button.textContent = '✓ Participando';
+                        button.className = 'btn btn-secondary btn-lg btn-participar';
+                    } else {
+                        button.textContent = 'Participar en este evento';
+                        button.className = 'btn btn-primary btn-lg btn-participar';
+                    }
+                    
+                    // Actualizar contador de participantes
+                    const countElements = document.querySelectorAll('#participantes-count, #participantes-count-btn');
+                    countElements.forEach(el => el.textContent = data.numParticipantes);
+                    
+                    // Mostrar mensaje de éxito temporal
+                    showMessage(data.message, 'success');
+                    
+                    // Si la lista de participantes está visible, recargarla
+                    if (document.getElementById('participantes-section').style.display !== 'none') {
+                        cargarParticipantes();
+                    }
+                } else {
+                    // Restaurar estado original en caso de error
+                    button.textContent = originalText;
+                    button.className = originalClass;
+                    showMessage(data.error || 'Error al procesar la solicitud', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                // Restaurar estado original
+                button.textContent = originalText;
+                button.className = originalClass;
+                showMessage('Error de conexión', 'error');
+            })
+            .finally(() => {
+                // Re-habilitar botón
+                button.disabled = false;
+                button.classList.remove('loading');
+            });
+        }
+        
+        // Función para mostrar participantes
+        function mostrarParticipantes() {
+            const section = document.getElementById('participantes-section');
+            if (section.style.display === 'none') {
+                section.style.display = 'block';
+                cargarParticipantes();
+            }
+        }
+        
+        // Función para ocultar participantes
+        function ocultarParticipantes() {
+            document.getElementById('participantes-section').style.display = 'none';
+        }
+        
+        // Función para cargar la lista de participantes
+        function cargarParticipantes() {
+            const eventoId = document.querySelector('.btn-participar').getAttribute('data-evento-id');
+            const listContainer = document.getElementById('participantes-list');
+            
+            listContainer.innerHTML = '<div class="loading-spinner">Cargando participantes...</div>';
+            
+            fetch(`/evento/${eventoId}/participantes`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.participantes.length > 0) {
+                        let html = '<div class="participantes-grid">';
+                        data.participantes.forEach(participante => {
+                            html += `
+                                <div class="participante-card">
+                                    <div class="participante-info">
+                                        <h4>${participante.fullname}</h4>
+                                        <p>@${participante.username}</p>
+                                        ${participante.organizador ? '<span class="badge-organizador">Organizador</span>' : ''}
+                                        ${participante.admin ? '<span class="badge-admin">Admin</span>' : ''}
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        html += '</div>';
+                        listContainer.innerHTML = html;
+                    } else {
+                        listContainer.innerHTML = '<p class="no-participantes">Aún no hay participantes en este evento.</p>';
+                    }
+                } else {
+                    // Mostrar mensaje específico si no es participante
+                    if (data.error && data.error.includes('Solo los participantes')) {
+                        listContainer.innerHTML = '<p class="error">Debes participar en el evento para ver la lista de participantes</p>';
+                    } else {
+                        listContainer.innerHTML = '<p class="error">Error cargando participantes: ' + (data.error || 'Error desconocido') + '</p>';
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                listContainer.innerHTML = '<p class="error">Error de conexión</p>';
+            });
+        }
+        
+        // Función para mostrar mensajes temporales
+        function showMessage(message, type) {
+            // Crear elemento de mensaje
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message-toast ${type}`;
+            messageDiv.textContent = message;
+            
+            // Estilos del mensaje
+            messageDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? 'var(--primary-color)' : 'var(--error-color)'};
+                color: var(--black);
+                padding: 12px 20px;
+                border-radius: 5px;
+                font-weight: bold;
+                z-index: 1000;
+                opacity: 0;
+                transform: translateX(100%);
+                transition: all 0.3s ease;
+            `;
+            
+            document.body.appendChild(messageDiv);
+            
+            // Animar entrada
+            setTimeout(() => {
+                messageDiv.style.opacity = '1';
+                messageDiv.style.transform = 'translateX(0)';
+            }, 10);
+            
+            // Remover después de 3 segundos
+            setTimeout(() => {
+                messageDiv.style.opacity = '0';
+                messageDiv.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (messageDiv.parentNode) {
+                        messageDiv.parentNode.removeChild(messageDiv);
+                    }
+                }, 300);
+            }, 3000);
+        }
+        
+        // Función para hacer clic en las imágenes y verlas más grandes (opcional)
+        function ampliarImagen(img) {
+            // Crear modal simple para ver imagen en grande
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                background: rgba(0, 0, 0, 0.9);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 2000;
+                cursor: pointer;
+            `;
+            
+            const imgClone = img.cloneNode();
+            imgClone.style.cssText = `
+                max-width: 90%;
+                max-height: 90%;
+                object-fit: contain;
+                border-radius: 10px;
+            `;
+            
+            modal.appendChild(imgClone);
+            document.body.appendChild(modal);
+            
+            // Cerrar al hacer clic
+            modal.addEventListener('click', () => {
+                document.body.removeChild(modal);
+            });
+        }
+        
+        // Variables globales para el popup de edición
+        let eventoActual = null;
+        let imagenesABorrar = [];
+        let todasLasCategorias = [];
+        let categoriasSeleccionadas = [];
+        
+        // Función para abrir el popup de edición
+        function abrirPopupEdicion(button) {
+            const eventoId = button.getAttribute('data-evento-id');
+            
+            // Mostrar el popup
+            document.getElementById('popup-edicion').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            
+            // Cargar datos del evento
+            cargarDatosEvento(eventoId);
+        }
+        
+        // Función para cerrar el popup
+        function cerrarPopupEdicion() {
+            document.getElementById('popup-edicion').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            
+            // Limpiar formulario
+            document.getElementById('form-edicion').reset();
+            document.getElementById('imagenes-actuales').innerHTML = '';
+            document.getElementById('preview-nuevas-imagenes').innerHTML = '';
+            document.getElementById('preview-nuevas-imagenes').style.display = 'none';
+            
+            // Resetear variables
+            eventoActual = null;
+            imagenesABorrar = [];
+        }
+        
+        // Función para cargar datos del evento
+        function cargarDatosEvento(eventoId) {
+            fetch(`/evento/${eventoId}/datos`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    eventoActual = data.evento;
+                    
+                    // Llenar el formulario
+                    document.getElementById('edit-nombre').value = eventoActual.nombre || '';
+                    document.getElementById('edit-precio').value = eventoActual.precio || 0;
+                    document.getElementById('edit-descripcion').value = eventoActual.descripcion || '';
+                    
+                    // Mostrar imágenes actuales
+                    if (eventoActual.imagenes) {
+                        mostrarImagenesActuales(eventoActual.imagenes);
+                    }
+                    
+                    // Cargar categorías del evento
+                    cargarCategoriasEvento();
+                } else {
+                    showMessage(data.error || 'Error cargando datos del evento', 'error');
+                }
+            })
+            .catch(error => {
+                showMessage('Error de conexión', 'error');
+            });
+        }
+        
+        // Función para cargar categorías del evento
+        function cargarCategoriasEvento() {
+            // Obtener categorías del evento desde el servidor
+            const categoriasEvento = window.eventoData.categorias || [];
+            const todasCategorias = window.eventoData.todasLasCategorias || [];
+            
+            console.log('Categorías del evento:', categoriasEvento);
+            console.log('Todas las categorías:', todasCategorias);
+            
+            // Inicializar variables globales
+            todasLasCategorias = todasCategorias;
+            categoriasSeleccionadas = [...categoriasEvento];
+            
+            console.log('Categorías inicializadas - Todas:', todasLasCategorias.length, 'Seleccionadas:', categoriasSeleccionadas.length);
+            
+            // Mostrar categorías seleccionadas
+            mostrarCategoriasSeleccionadas();
+            
+            // Configurar búsqueda de categorías
+            configurarBusquedaCategorias();
+        }
+        
+        // Función para mostrar categorías seleccionadas
+        function mostrarCategoriasSeleccionadas() {
+            const container = document.getElementById('categorias-seleccionadas');
+            container.innerHTML = '';
+            
+            if (categoriasSeleccionadas.length > 0) {
+                categoriasSeleccionadas.forEach((categoria, index) => {
+                    const categoriaDiv = document.createElement('div');
+                    categoriaDiv.className = 'categoria-seleccionada';
+                    categoriaDiv.innerHTML = `
+                        <span class="categoria-nombre">${categoria.nombre}</span>
+                        <button type="button" class="btn-eliminar-categoria" onclick="eliminarCategoriaSeleccionada(${index})">
+                            ✕
+                        </button>
+                    `;
+                    container.appendChild(categoriaDiv);
+                });
+            } else {
+                container.innerHTML = '<p class="sin-categorias">No hay categorías seleccionadas</p>';
+            }
+        }
+        
+        // Función para configurar búsqueda de categorías
+        function configurarBusquedaCategorias() {
+            const inputBuscar = document.getElementById('buscar-categoria');
+            const sugerencias = document.getElementById('sugerencias-categorias');
+            
+            inputBuscar.addEventListener('input', function() {
+                const termino = this.value.trim();
+                
+                if (termino.length > 0) {
+                    // Filtrar categorías que coincidan con el término
+                    const categoriasFiltradas = todasLasCategorias.filter(cat => 
+                        cat.nombre.toLowerCase().includes(termino.toLowerCase()) &&
+                        !categoriasSeleccionadas.some(sel => sel.id === cat.id)
+                    );
+                    
+                    mostrarSugerenciasCategorias(categoriasFiltradas, termino);
+                } else {
+                    sugerencias.style.display = 'none';
+                }
+            });
+            
+            // Ocultar sugerencias al hacer clic fuera
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.categorias-selector')) {
+                    sugerencias.style.display = 'none';
+                }
+            });
+        }
+        
+        // Función para mostrar sugerencias de categorías
+        function mostrarSugerenciasCategorias(categorias, termino) {
+            const sugerencias = document.getElementById('sugerencias-categorias');
+            sugerencias.innerHTML = '';
+            
+            if (categorias.length > 0) {
+                categorias.forEach(categoria => {
+                    const sugerenciaDiv = document.createElement('div');
+                    sugerenciaDiv.className = 'sugerencia-categoria';
+                    sugerenciaDiv.innerHTML = `
+                        <span class="categoria-nombre">${categoria.nombre}</span>
+                        <button type="button" class="btn-añadir-categoria" onclick="añadirCategoria(${categoria.id})">
+                            ➕
+                        </button>
+                    `;
+                    sugerencias.appendChild(sugerenciaDiv);
+                });
+            } else {
+                // Mostrar opción para crear nueva categoría
+                const crearDiv = document.createElement('div');
+                crearDiv.className = 'sugerencia-crear';
+                crearDiv.innerHTML = `
+                    <span class="crear-texto">Crear categoría "${termino}"</span>
+                    <button type="button" class="btn-crear-categoria" onclick="crearCategoriaDesdeBusqueda('${termino}')">
+                        ➕
+                    </button>
+                `;
+                sugerencias.appendChild(crearDiv);
+            }
+            
+            sugerencias.style.display = 'block';
+        }
+        
+        // Función para añadir categoría seleccionada
+        function añadirCategoria(categoriaId) {
+            const categoria = todasLasCategorias.find(cat => cat.id === categoriaId);
+            if (categoria && !categoriasSeleccionadas.some(sel => sel.id === categoriaId)) {
+                categoriasSeleccionadas.push(categoria);
+                mostrarCategoriasSeleccionadas();
+                
+                // Limpiar búsqueda
+                document.getElementById('buscar-categoria').value = '';
+                document.getElementById('sugerencias-categorias').style.display = 'none';
+            }
+        }
+        
+        // Función para eliminar categoría seleccionada
+        function eliminarCategoriaSeleccionada(index) {
+            categoriasSeleccionadas.splice(index, 1);
+            mostrarCategoriasSeleccionadas();
+        }
+        
+        // Función para crear categoría desde búsqueda
+        function crearCategoriaDesdeBusqueda(nombre) {
+            document.getElementById('nombre-nueva-categoria').value = nombre;
+            mostrarModalNuevaCategoria();
+        }
+        
+        // Funciones del modal de nueva categoría
+        function mostrarModalNuevaCategoria() {
+            document.getElementById('modal-nueva-categoria').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            
+            // Limpiar formulario
+            document.getElementById('nombre-nueva-categoria').value = '';
+            document.getElementById('error-nueva-categoria').style.display = 'none';
+            
+            // Enfocar el campo
+            setTimeout(() => {
+                document.getElementById('nombre-nueva-categoria').focus();
+            }, 100);
+        }
+        
+        function cerrarModalNuevaCategoria() {
+            document.getElementById('modal-nueva-categoria').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+        
+        function crearNuevaCategoria() {
+            const nombre = document.getElementById('nombre-nueva-categoria').value.trim();
+            
+            if (!nombre) {
+                mostrarErrorNuevaCategoria('El nombre de la categoría es obligatorio');
+                return;
+            }
+            
+            // Mostrar estado de carga
+            const btnCrear = document.getElementById('btn-crear-categoria');
+            const btnTexto = document.getElementById('btn-crear-text');
+            const btnLoading = document.getElementById('btn-crear-loading');
+            
+            btnCrear.disabled = true;
+            btnTexto.style.display = 'none';
+            btnLoading.style.display = 'inline';
+            
+            // Enviar petición
+            fetch('/evento/nueva-categoria', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `nombre=${encodeURIComponent(nombre)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Añadir nueva categoría a la lista global
+                    todasLasCategorias.push(data.categoria);
+                    
+                    // Añadir a categorías seleccionadas
+                    categoriasSeleccionadas.push(data.categoria);
+                    mostrarCategoriasSeleccionadas();
+                    
+                    // Cerrar modal
+                    cerrarModalNuevaCategoria();
+                    
+                    showMessage('Categoría creada exitosamente', 'success');
+                } else {
+                    mostrarErrorNuevaCategoria(data.error || 'Error creando la categoría');
+                }
+            })
+            .catch(error => {
+                mostrarErrorNuevaCategoria('Error de conexión');
+            })
+            .finally(() => {
+                // Restaurar botón
+                btnCrear.disabled = false;
+                btnTexto.style.display = 'inline';
+                btnLoading.style.display = 'none';
+            });
+        }
+        
+        function mostrarErrorNuevaCategoria(mensaje) {
+            const errorDiv = document.getElementById('error-nueva-categoria');
+            const errorText = document.getElementById('error-text');
+            errorText.textContent = mensaje;
+            errorDiv.style.display = 'block';
+        }
+
+        
+        // Función para mostrar imágenes actuales con drag & drop
+        function mostrarImagenesActuales(imagenes) {
+            const container = document.getElementById('imagenes-actuales');
+            container.innerHTML = '';
+            
+            if (imagenes && imagenes.length > 0) {
+                // Ordenar imágenes por orden actual
+                imagenes.sort((a, b) => a.orden - b.orden);
+                
+                imagenes.forEach((imagen, index) => {
+                    const imageDiv = document.createElement('div');
+                    imageDiv.className = 'imagen-item draggable-imagen';
+                    imageDiv.draggable = true;
+                    imageDiv.dataset.imagenId = imagen.imagenId;
+                    imageDiv.dataset.ordenOriginal = imagen.orden;
+                    imageDiv.dataset.ordenActual = index + 1;
+                    
+                    imageDiv.innerHTML = `
+                        <div class="drag-handle">⋮⋮</div>
+                        <img src="/imagen/${imagen.imagenId}" alt="Imagen del evento" class="imagen-preview">
+                        <button type="button" class="btn-eliminar-imagen" onclick="marcarImagenParaBorrar(${imagen.imagenId}, this)">
+                            🗑️ Eliminar
+                        </button>
+                        <span class="orden-imagen">Orden: <span class="numero-orden">${index + 1}</span></span>
+                    `;
+                    
+                    // Event listeners para drag & drop
+                    imageDiv.addEventListener('dragstart', handleDragStart);
+                    imageDiv.addEventListener('dragover', handleDragOver);
+                    imageDiv.addEventListener('drop', handleDrop);
+                    imageDiv.addEventListener('dragend', handleDragEnd);
+                    
+                    container.appendChild(imageDiv);
+                });
+                
+                // Añadir información de ayuda
+                const helpDiv = document.createElement('div');
+                helpDiv.className = 'drag-help';
+                helpDiv.innerHTML = '<p>💡 Arrastra las imágenes para cambiar su orden</p>';
+                container.appendChild(helpDiv);
+                
+            } else {
+                container.innerHTML = '<p class="no-imagenes">No hay imágenes actuales</p>';
+            }
+        }
+        
+        // Función para marcar imagen para borrar
+        function marcarImagenParaBorrar(imagenId, button) {
+            if (imagenesABorrar.includes(imagenId)) {
+                // Desmarcar
+                imagenesABorrar = imagenesABorrar.filter(id => id !== imagenId);
+                button.textContent = '🗑️ Eliminar';
+                button.classList.remove('marcada-borrar');
+                button.parentElement.classList.remove('marcada-borrar');
+            } else {
+                // Marcar
+                imagenesABorrar.push(imagenId);
+                button.textContent = '↩️ Conservar';
+                button.classList.add('marcada-borrar');
+                button.parentElement.classList.add('marcada-borrar');
+            }
+        }
+        
+        // Variables para drag & drop
+        let draggedElement = null;
+        
+        // Funciones para manejar drag & drop
+        function handleDragStart(e) {
+            draggedElement = this;
+            this.style.opacity = '0.5';
+            this.classList.add('dragging');
+            
+            // Configurar datos de transferencia
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/html', this.outerHTML);
+        }
+        
+        function handleDragOver(e) {
+            if (e.preventDefault) {
+                e.preventDefault();
+            }
+            
+            e.dataTransfer.dropEffect = 'move';
+            
+            // Añadir indicador visual
+            this.classList.add('drag-over');
+            
+            return false;
+        }
+        
+        function handleDrop(e) {
+            if (e.stopPropagation) {
+                e.stopPropagation();
+            }
+            
+            if (draggedElement !== this) {
+                // Obtener el contenedor padre
+                const container = document.getElementById('imagenes-actuales');
+                const allItems = Array.from(container.querySelectorAll('.draggable-imagen'));
+                
+                // Encontrar posiciones
+                const draggedIndex = allItems.indexOf(draggedElement);
+                const targetIndex = allItems.indexOf(this);
+                
+                // Reordenar elementos
+                if (draggedIndex < targetIndex) {
+                    // Insertar después del elemento objetivo
+                    this.parentNode.insertBefore(draggedElement, this.nextSibling);
+                } else {
+                    // Insertar antes del elemento objetivo
+                    this.parentNode.insertBefore(draggedElement, this);
+                }
+                
+                // Actualizar números de orden
+                actualizarNumerosOrden();
+            }
+            
+            this.classList.remove('drag-over');
+            return false;
+        }
+        
+        function handleDragEnd(e) {
+            this.style.opacity = '';
+            this.classList.remove('dragging');
+            
+            // Limpiar todos los indicadores visuales
+            const container = document.getElementById('imagenes-actuales');
+            const allItems = container.querySelectorAll('.draggable-imagen');
+            allItems.forEach(item => {
+                item.classList.remove('drag-over');
+            });
+            
+            draggedElement = null;
+        }
+        
+        // Función para actualizar los números de orden después del drag & drop
+        function actualizarNumerosOrden() {
+            const container = document.getElementById('imagenes-actuales');
+            const imagenes = container.querySelectorAll('.draggable-imagen');
+            
+            imagenes.forEach((imagen, index) => {
+                const numeroOrden = imagen.querySelector('.numero-orden');
+                if (numeroOrden) {
+                    numeroOrden.textContent = index + 1;
+                }
+                imagen.dataset.ordenActual = index + 1;
+            });
+        }
+        
+        // Función para obtener el orden actual de las imágenes
+        function obtenerOrdenActualImagenes() {
+            const container = document.getElementById('imagenes-actuales');
+            const imagenes = container.querySelectorAll('.draggable-imagen');
+            const orden = [];
+            
+            imagenes.forEach((imagen, index) => {
+                if (!imagen.classList.contains('marcada-borrar')) {
+                    orden.push({
+                        imagenId: parseInt(imagen.dataset.imagenId),
+                        ordenNuevo: index + 1,
+                        ordenOriginal: parseInt(imagen.dataset.ordenOriginal)
+                    });
+                }
+            });
+            
+            return orden;
+        }
+        
+        // Función para manejar selección de nuevas imágenes
+        function manejarSeleccionImagenes() {
+            const inputImagenes = document.getElementById('edit-imagenes');
+            if (!inputImagenes) return;
+            
+            inputImagenes.addEventListener('change', function(e) {
+                const files = Array.from(e.target.files);
+                const previewContainer = document.getElementById('preview-nuevas-imagenes');
+                
+                if (files.length > 0) {
+                    previewContainer.innerHTML = '';
+                    previewContainer.style.display = 'block';
+                    
+                    // Calcular el orden inicial para las nuevas imágenes
+                    const imagenesActuales = document.querySelectorAll('#imagenes-actuales .draggable-imagen');
+                    let ordenInicial = imagenesActuales.length + 1;
+                    
+                    files.forEach((file, index) => {
+                        if (file.type.startsWith('image/')) {
+                            const reader = new FileReader();
+                            reader.onload = function(e) {
+                                const imageDiv = document.createElement('div');
+                                imageDiv.className = 'imagen-item nueva-imagen draggable-nueva';
+                                imageDiv.draggable = true;
+                                imageDiv.dataset.esNueva = 'true';
+                                imageDiv.dataset.ordenNuevo = ordenInicial + index;
+                                imageDiv.dataset.archivoIndex = index;
+                                
+                                imageDiv.innerHTML = `
+                                    <div class="drag-handle">⋮⋮</div>
+                                    <img src="${e.target.result}" alt="Nueva imagen" class="imagen-preview">
+                                    <button type="button" class="btn-eliminar-imagen" onclick="eliminarNuevaImagen(this, ${index})">
+                                        🗑️ Eliminar
+                                    </button>
+                                    <span class="nueva-imagen-label">Nueva imagen - Orden: <span class="numero-orden">${ordenInicial + index}</span></span>
+                                `;
+                                
+                                // Event listeners para drag & drop de nuevas imágenes
+                                imageDiv.addEventListener('dragstart', handleDragStartNueva);
+                                imageDiv.addEventListener('dragover', handleDragOver);
+                                imageDiv.addEventListener('drop', handleDropNueva);
+                                imageDiv.addEventListener('dragend', handleDragEnd);
+                                
+                                previewContainer.appendChild(imageDiv);
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    });
+                    
+                    // Añadir información de ayuda para nuevas imágenes
+                    const helpDiv = document.createElement('div');
+                    helpDiv.className = 'drag-help';
+                    helpDiv.innerHTML = '<p>💡 Puedes arrastrar estas imágenes para cambiar su orden</p>';
+                    previewContainer.appendChild(helpDiv);
+                    
+                } else {
+                    previewContainer.style.display = 'none';
+                    previewContainer.innerHTML = '';
+                }
+            });
+        }
+        
+        // Función para eliminar nueva imagen seleccionada
+        function eliminarNuevaImagen(button, index) {
+            const imageDiv = button.parentElement;
+            imageDiv.remove();
+            
+            // Actualizar números de orden de las imágenes restantes
+            actualizarNumerosOrdenNuevas();
+        }
+        
+        // Funciones drag & drop para nuevas imágenes
+        function handleDragStartNueva(e) {
+            draggedElement = this;
+            this.style.opacity = '0.5';
+            this.classList.add('dragging');
+            
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/html', this.outerHTML);
+        }
+        
+        function handleDropNueva(e) {
+            if (e.stopPropagation) {
+                e.stopPropagation();
+            }
+            
+            if (draggedElement !== this) {
+                const container = this.parentNode;
+                const allItems = Array.from(container.querySelectorAll('.draggable-nueva'));
+                
+                const draggedIndex = allItems.indexOf(draggedElement);
+                const targetIndex = allItems.indexOf(this);
+                
+                if (draggedIndex < targetIndex) {
+                    this.parentNode.insertBefore(draggedElement, this.nextSibling);
+                } else {
+                    this.parentNode.insertBefore(draggedElement, this);
+                }
+                
+                actualizarNumerosOrdenNuevas();
+            }
+            
+            this.classList.remove('drag-over');
+            return false;
+        }
+        
+        // Función para actualizar números de orden de nuevas imágenes
+        function actualizarNumerosOrdenNuevas() {
+            const imagenesActuales = document.querySelectorAll('#imagenes-actuales .draggable-imagen');
+            const nuevasImagenes = document.querySelectorAll('#preview-nuevas-imagenes .draggable-nueva');
+            const ordenInicial = imagenesActuales.length + 1;
+            
+            nuevasImagenes.forEach((imagen, index) => {
+                const numeroOrden = imagen.querySelector('.numero-orden');
+                if (numeroOrden) {
+                    numeroOrden.textContent = ordenInicial + index;
+                }
+                imagen.dataset.ordenNuevo = ordenInicial + index;
+            });
+        }
+        
+        // Función para guardar cambios del evento
+        function guardarCambiosEvento() {
+            if (!eventoActual) {
+                showMessage('Error: No se han cargado los datos del evento', 'error');
+                return;
+            }
+            
+            // Mostrar estado de carga
+            const btnGuardar = document.getElementById('btn-guardar');
+            const btnTexto = document.getElementById('btn-guardar-text');
+            const btnLoading = document.getElementById('btn-guardar-loading');
+            
+            btnGuardar.disabled = true;
+            btnTexto.style.display = 'none';
+            btnLoading.style.display = 'inline';
+            
+            // Preparar datos del formulario
+            const formData = new FormData();
+            const nombre = document.getElementById('edit-nombre').value;
+            const precio = document.getElementById('edit-precio').value;
+            const descripcion = document.getElementById('edit-descripcion').value;
+            
+            // Obtener el nuevo orden de las imágenes
+            const ordenImagenes = obtenerOrdenActualImagenes();
+            
+            formData.append('nombre', nombre);
+            formData.append('precio', precio);
+            formData.append('descripcion', descripcion);
+            
+            // Añadir imágenes marcadas para borrar
+            imagenesABorrar.forEach(imagenId => {
+                formData.append('imagenesABorrar', imagenId);
+            });
+            
+            // Añadir nuevo orden de imágenes como JSON
+            if (ordenImagenes.length > 0) {
+                formData.append('ordenImagenesJson', JSON.stringify(ordenImagenes));
+            }
+            
+            // Añadir nuevas imágenes
+            const nuevasImagenes = document.getElementById('edit-imagenes').files;
+            for (let i = 0; i < nuevasImagenes.length; i++) {
+                formData.append('imagenes', nuevasImagenes[i]);
+            }
+            
+            // Añadir categorías seleccionadas
+            categoriasSeleccionadas.forEach(categoria => {
+                formData.append('categorias', categoria.nombre);
+            });
+            
+            const url = `/evento/${eventoActual.id}/editar`;
+            
+            // Enviar datos
+            fetch(url, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    showMessage(data.message || 'Evento actualizado exitosamente', 'success');
+                    cerrarPopupEdicion();
+                    
+                    // Recargar la página para mostrar los cambios
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    showMessage(data.error || 'Error actualizando el evento', 'error');
+                }
+            })
+            .catch(error => {
+                showMessage('Error de conexión: ' + error.message, 'error');
+            })
+            .finally(() => {
+                // Restaurar botón
+                btnGuardar.disabled = false;
+                btnTexto.style.display = 'inline';
+                btnLoading.style.display = 'none';
+            });
+        }
+        
+        // Funciones para borrar evento
+        function confirmarBorrarEvento() {
+            // Mostrar popup de confirmación
+            document.getElementById('popup-borrar-evento').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            
+            // Limpiar campo de contraseña y errores
+            document.getElementById('password-confirmar').value = '';
+            document.getElementById('error-password').style.display = 'none';
+            
+            // Enfocar el campo de contraseña
+            setTimeout(() => {
+                document.getElementById('password-confirmar').focus();
+            }, 100);
+        }
+        
+        function cerrarPopupBorrar() {
+            document.getElementById('popup-borrar-evento').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            
+            // Limpiar formulario
+            document.getElementById('password-confirmar').value = '';
+            document.getElementById('error-password').style.display = 'none';
+        }
+        
+        function borrarEventoConfirmado() {
+            if (!eventoActual) {
+                showMessage('Error: No se han cargado los datos del evento', 'error');
+                return;
+            }
+            
+            const password = document.getElementById('password-confirmar').value;
+            
+            if (!password || password.trim() === '') {
+                document.getElementById('error-password').innerHTML = '<span>❌ Por favor, introduce tu contraseña</span>';
+                document.getElementById('error-password').style.display = 'block';
+                return;
+            }
+            
+            // Mostrar estado de carga
+            const btnConfirmar = document.getElementById('btn-confirmar-borrar');
+            const btnTexto = document.getElementById('btn-confirmar-text');
+            const btnLoading = document.getElementById('btn-confirmar-loading');
+            
+            btnConfirmar.disabled = true;
+            btnTexto.style.display = 'none';
+            btnLoading.style.display = 'inline';
+            
+            // Primero verificar la contraseña
+            fetch('/evento/verificar-password', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `password=${encodeURIComponent(password)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Contraseña correcta, proceder a borrar el evento
+                    return fetch(`/evento/${eventoActual.id}/borrar`, {
+                        method: 'DELETE'
+                    });
+                } else {
+                    throw new Error(data.error || 'Contraseña incorrecta');
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage('Evento borrado exitosamente. Redirigiendo...', 'success');
+                    
+                    // Cerrar popups
+                    cerrarPopupBorrar();
+                    cerrarPopupEdicion();
+                    
+                    // Redirigir al feed después de un breve delay
+                    setTimeout(() => {
+                        window.location.href = '/feed';
+                    }, 2000);
+                } else {
+                    throw new Error(data.error || 'Error borrando el evento');
+                }
+            })
+            .catch(error => {
+                if (error.message.includes('Contraseña') || error.message.includes('password')) {
+                    document.getElementById('error-password').innerHTML = '<span>❌ ' + error.message + '</span>';
+                    document.getElementById('error-password').style.display = 'block';
+                } else {
+                    showMessage('Error: ' + error.message, 'error');
+                }
+            })
+            .finally(() => {
+                // Restaurar botón
+                btnConfirmar.disabled = false;
+                btnTexto.style.display = 'inline';
+                btnLoading.style.display = 'none';
+            });
+        }
+        
+        // Permitir envío con Enter en el campo de contraseña
+        document.addEventListener('DOMContentLoaded', function() {
+            const passwordInput = document.getElementById('password-confirmar');
+            if (passwordInput) {
+                passwordInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        borrarEventoConfirmado();
+                    }
+                });
+            }
+        });
+        
+        // Inicializar event listeners cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', function() {
+            manejarSeleccionImagenes();
+        });
+        
+        createApp({
+            data() {
+                return {
+                    evento: null
+                }
+            },
+            mounted() {
+                this.inicializarImagenes();
+                this.inicializarCarruseles();
+            },
+            methods: {
+                inicializarImagenes() {
+                    // Manejo de errores de carga de imágenes y click para ampliar
+                    const imagenes = document.querySelectorAll('.event-image');
+                    
+                    imagenes.forEach(img => {
+                        img.addEventListener('error', (e) => {
+                            console.error('Error cargando imagen:', e.target.src);
+                            e.target.style.display = 'none';
+                            
+                            // Mostrar mensaje de error
+                            const errorDiv = document.createElement('div');
+                            errorDiv.className = 'image-error';
+                            errorDiv.innerHTML = '<span>❌</span><p>Error cargando imagen</p>';
+                            e.target.parentNode.appendChild(errorDiv);
+                        });
+                        
+                        img.addEventListener('load', (e) => {
+                            e.target.style.opacity = '1';
+                        });
+                        
+                        // Añadir cursor pointer y función para ampliar
+                        img.style.cursor = 'pointer';
+                        img.addEventListener('click', (e) => {
+                            ampliarImagen(e.target);
+                        });
+                    });
+                    
+
+                },
+                
+                inicializarCarruseles() {
+                    // Ya no necesario - método vacío para mantener compatibilidad
+                },
+
+
+            }
+        }).mount('.evento-page');
+    </script>
+
+    <style>
+        /* Página de evento específica */
+        .evento-page {
+            background: linear-gradient(135deg, var(--black) 0%, var(--dark-gray) 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+            font-family: Arial, sans-serif;
+        }
+
+        .evento-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 0 20px;
+        }
+
+        .evento-nav {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .evento-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .evento-main-info {
+            background: rgba(34, 34, 34, 0.9);
+            border-radius: 10px;
+            padding: 30px;
+            border: 1px solid var(--primary-color);
+            margin-bottom: 30px;
+        }
+
+        .evento-title-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .evento-title-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex: 1;
+            min-width: 0; /* Para permitir que el título se ajuste */
+        }
+
+        .evento-title {
+            color: var(--primary-color);
+            font-size: 2.5rem;
+            margin: 0;
+            font-weight: bold;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .evento-title-actions {
+            flex-shrink: 0;
+        }
+
+        .evento-categorias-line {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+            margin-bottom: 20px;
+            justify-content: flex-start;
+            align-items: center;
+        }
+        
+        .categorias-label {
+            color: var(--light-gray);
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-right: 8px;
+        }
+
+        .categoria-badge-mini {
+            background: var(--primary-color);
+            color: var(--black);
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            border: 1px solid var(--black);
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+
+        .categoria-badge-mini:hover {
+            background: var(--secondary-color);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .evento-badges {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .evento-badge {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .evento-badge.precio {
+            background: var(--primary-color);
+            color: var(--black);
+        }
+
+        .evento-badge.visualizaciones {
+            background: var(--medium-gray);
+            color: var(--white);
+            border: 1px solid var(--light-gray);
+        }
+
+        .evento-meta-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .meta-label {
+            color: var(--light-gray);
+            font-weight: bold;
+            min-width: 120px;
+        }
+
+        .meta-value {
+            color: var(--white);
+        }
+
+        .evento-description, .evento-categorias, .evento-images {
+            background: rgba(34, 34, 34, 0.9);
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid var(--medium-gray);
+            margin-bottom: 25px;
+        }
+
+        .evento-description h3, .evento-categorias h3, .evento-images h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .evento-description p {
+            color: var(--white);
+            line-height: 1.6;
+            font-size: 1.1rem;
+        }
+
+        .categorias-list {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .categoria-tag {
+            background: var(--dark-gray);
+            color: var(--primary-color);
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 2px solid var(--primary-color);
+            font-size: 0.95rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+        
+        .categoria-tag:hover {
+            background: var(--primary-color);
+            color: var(--black);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 212, 255, 0.3);
+        }
+        
+        .categorias-help {
+            color: var(--light-gray);
+            font-size: 0.9rem;
+            margin-top: 15px;
+            font-style: italic;
+            text-align: center;
+        }
+        
+        .evento-sin-categorias {
+            border-color: var(--light-gray);
+            background: rgba(255, 255, 255, 0.02);
+        }
+        
+        .sin-categorias-message {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--light-gray);
+        }
+        
+        .sin-categorias-icon {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 15px;
+            opacity: 0.6;
+        }
+        
+        .sin-categorias-message p {
+            color: var(--white);
+            font-size: 1.1rem;
+            margin: 0 0 10px 0;
+            font-weight: 500;
+        }
+        
+        .sin-categorias-message small {
+            color: var(--light-gray);
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        /* Estilos para publicaciones del evento */
+        .evento-publicaciones {
+            background: rgba(34, 34, 34, 0.9);
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid var(--medium-gray);
+            margin-bottom: 25px;
+        }
+
+        .evento-publicaciones h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .publicaciones-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .publicacion-card {
+            background: var(--dark-gray);
+            border: 1px solid var(--light-gray);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .publicacion-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 212, 255, 0.3);
+        }
+
+        .publicacion-imagen {
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+            background: var(--black);
+        }
+
+        .publicacion-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .publicacion-card:hover .publicacion-img {
+            transform: scale(1.05);
+        }
+
+        .publicacion-content {
+            padding: 15px;
+        }
+
+        .publicacion-header {
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .publicacion-autor {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .autor-nombre {
+            color: var(--white);
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .autor-username {
+            color: var(--primary-color);
+            font-size: 0.8rem;
+        }
+
+        .publicacion-texto p {
+            color: var(--white);
+            line-height: 1.4;
+            margin: 0 0 10px 0;
+            font-size: 0.95rem;
+        }
+
+        .publicacion-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .publicacion-fecha {
+            color: var(--light-gray);
+            font-size: 0.85rem;
+        }
+
+        .no-publicaciones {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--light-gray);
+        }
+
+        .no-publicaciones-icon {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 15px;
+            opacity: 0.6;
+        }
+
+        .no-publicaciones p {
+            color: var(--white);
+            font-size: 1.1rem;
+            margin: 0 0 10px 0;
+            font-weight: 500;
+        }
+
+        .no-publicaciones small {
+            color: var(--light-gray);
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        /* Estilos para botón deshabilitado */
+        .btn-disabled {
+            background: var(--medium-gray);
+            color: var(--light-gray);
+            border: 1px solid var(--medium-gray);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .btn-disabled:hover {
+            background: var(--medium-gray);
+            color: var(--light-gray);
+            border-color: var(--medium-gray);
+            transform: none;
+            box-shadow: none;
+        }
+
+        .evento-categorias-badges {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-left: 15px;
+            flex-shrink: 0;
+        }
+
+        .categoria-badge-mini {
+            background: var(--primary-color);
+            color: var(--black);
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            border: 1px solid var(--black);
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+
+        .categoria-badge-mini:hover {
+            background: var(--secondary-color);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Lista simple de imágenes */
+        .images-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .image-item {
+            width: 100%;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid var(--medium-gray);
+            background: var(--dark-gray);
+            transition: border-color 0.3s ease;
+        }
+
+        .image-item:hover {
+            border-color: var(--primary-color);
+        }
+
+        .event-image {
+            width: 100%;
+            height: auto;
+            max-height: 400px;
+            object-fit: contain;
+            object-position: center;
+            display: block;
+            background: var(--dark-gray);
+        }
+
+        .image-placeholder {
+            background: var(--dark-gray);
+            border: 2px dashed var(--medium-gray);
+            border-radius: 10px;
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--light-gray);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .image-placeholder span {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        .evento-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 40px 0;
+        }
+
+        .participantes-section {
+            background: rgba(34, 34, 34, 0.9);
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid var(--medium-gray);
+            margin-top: 30px;
+        }
+
+        .participantes-section h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .participantes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .participante-card {
+            background: var(--dark-gray);
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            padding: 15px;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .participante-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary-color);
+        }
+
+        .participante-info h4 {
+            color: var(--white);
+            margin: 0 0 5px 0;
+            font-size: 1.1rem;
+        }
+
+        .participante-info p {
+            color: var(--light-gray);
+            margin: 0 0 10px 0;
+            font-size: 0.9rem;
+        }
+
+        .badge-organizador, .badge-admin {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
+        .badge-organizador {
+            background: var(--primary-color);
+            color: var(--black);
+        }
+
+        .badge-admin {
+            background: var(--error-color);
+            color: var(--white);
+        }
+
+        .loading-spinner {
+            text-align: center;
+            color: var(--light-gray);
+            padding: 20px;
+        }
+
+        .no-participantes, .error {
+            text-align: center;
+            color: var(--light-gray);
+            padding: 20px;
+        }
+
+        .error {
+            color: var(--error-color);
+        }
+
+        /* Estilos del popup de edición */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+
+        .popup-content {
+            background: var(--dark-gray);
+            border: 2px solid var(--primary-color);
+            border-radius: 15px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0, 212, 255, 0.3);
+        }
+
+        .popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--medium-gray);
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .popup-header h2 {
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .popup-close {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .popup-close:hover {
+            background: var(--primary-color);
+            color: var(--black);
+        }
+
+        .popup-body {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--white);
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--medium-gray);
+            border-radius: 5px;
+            background: var(--black);
+            color: var(--white);
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 5px rgba(0, 212, 255, 0.3);
+        }
+
+        .form-help {
+            display: block;
+            color: var(--light-gray);
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        .imagenes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .imagen-item {
+            position: relative;
+            border: 2px solid var(--medium-gray);
+            border-radius: 8px;
+            overflow: hidden;
+            background: var(--black);
+            transition: all 0.3s ease;
+        }
+
+        .imagen-item:hover {
+            border-color: var(--primary-color);
+        }
+
+        .imagen-item.marcada-borrar {
+            border-color: var(--error-color);
+            opacity: 0.6;
+        }
+
+        .imagen-item.nueva-imagen {
+            border-color: var(--primary-color);
+        }
+
+        .imagen-preview {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .btn-eliminar-imagen {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(255, 68, 68, 0.9);
+            color: white;
+            border: none;
+            border-radius: 3px;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-eliminar-imagen:hover {
+            background: var(--error-color);
+        }
+
+        .btn-eliminar-imagen.marcada-borrar {
+            background: rgba(0, 212, 255, 0.9);
+        }
+
+        .btn-eliminar-imagen.marcada-borrar:hover {
+            background: var(--primary-color);
+            color: var(--black);
+        }
+
+        .orden-imagen {
+            position: absolute;
+            bottom: 5px;
+            left: 5px;
+            background: rgba(0, 0, 0, 0.8);
+            color: var(--primary-color);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .nueva-imagen-label {
+            position: absolute;
+            bottom: 5px;
+            left: 5px;
+            right: 5px;
+            background: rgba(0, 212, 255, 0.9);
+            color: var(--black);
+            padding: 4px 6px;
+            border-radius: 3px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .no-imagenes {
+            color: var(--light-gray);
+            text-align: center;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .popup-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 20px 30px;
+            border-top: 1px solid var(--medium-gray);
+            background: rgba(34, 34, 34, 0.5);
+        }
+
+        .popup-footer-left {
+            flex: 1;
+        }
+
+        .popup-footer-right {
+            display: flex;
+            gap: 15px;
+        }
+
+        .popup-footer .btn {
+            min-width: 120px;
+        }
+
+        /* Estilos específicos para el popup de borrar */
+        .popup-borrar {
+            max-width: 500px;
+        }
+
+        .popup-borrar .popup-header {
+            background: rgba(255, 68, 68, 0.1);
+            border-bottom-color: var(--error-color);
+        }
+
+        .popup-borrar .popup-header h2 {
+            color: var(--error-color);
+        }
+
+        .warning-message {
+            background: rgba(255, 68, 68, 0.1);
+            border: 1px solid var(--error-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .warning-message p {
+            color: var(--white);
+            margin: 0 0 10px 0;
+            line-height: 1.4;
+        }
+
+        .warning-message strong {
+            color: var(--error-color);
+        }
+
+        .warning-message ul {
+            color: var(--light-gray);
+            margin: 15px 0 0 20px;
+            padding: 0;
+        }
+
+        .warning-message li {
+            margin: 8px 0;
+            line-height: 1.3;
+        }
+
+        .error-message {
+            background: rgba(255, 68, 68, 0.1);
+            border: 1px solid var(--error-color);
+            border-radius: 5px;
+            padding: 12px;
+            margin-top: 10px;
+        }
+
+        .error-message span {
+            color: var(--error-color);
+            font-weight: bold;
+        }
+
+        /* Botón de peligro */
+        .btn-danger {
+            background: var(--error-color);
+            color: var(--white);
+            border: 1px solid var(--error-color);
+            transition: all 0.3s ease;
+        }
+
+        .btn-danger:hover {
+            background: #e53e3e;
+            border-color: #e53e3e;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(255, 68, 68, 0.3);
+        }
+
+        .btn-danger:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(255, 68, 68, 0.3);
+        }
+
+        .btn-danger:disabled {
+            background: rgba(255, 68, 68, 0.5);
+            border-color: rgba(255, 68, 68, 0.5);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Estilos para drag & drop */
+        .draggable-imagen {
+            position: relative;
+            cursor: move;
+            transition: all 0.3s ease;
+        }
+
+        .draggable-imagen:hover {
+            transform: scale(1.02);
+        }
+
+        .draggable-imagen.dragging {
+            opacity: 0.5;
+            transform: rotate(5deg);
+            z-index: 1000;
+        }
+
+        .draggable-imagen.drag-over {
+            border-color: var(--primary-color) !important;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+            transform: scale(1.05);
+        }
+
+        .drag-handle {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            background: rgba(0, 0, 0, 0.8);
+            color: var(--primary-color);
+            padding: 4px 6px;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            cursor: grab;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .drag-handle:hover {
+            background: var(--primary-color);
+            color: var(--black);
+        }
+
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+
+        .drag-help {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px dashed var(--primary-color);
+            border-radius: 5px;
+        }
+
+        .drag-help p {
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 0.85rem;
+            font-style: italic;
+        }
+
+        /* Animaciones para el reordenamiento */
+        @keyframes dragSuccess {
+            0% { background-color: rgba(0, 212, 255, 0.3); }
+            100% { background-color: transparent; }
+        }
+
+        .imagen-item.reordenada {
+            animation: dragSuccess 1s ease-out;
+        }
+
+        /* Mejoras visuales para el orden */
+        .orden-imagen {
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid var(--primary-color);
+        }
+
+        .numero-orden {
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .no-evento {
+            text-align: center;
+            color: var(--white);
+            padding: 60px 20px;
+            background: rgba(34, 34, 34, 0.9);
+            border-radius: 10px;
+            border: 1px solid var(--error-color);
+            margin: 0 20px;
+        }
+
+        .no-evento-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--error-color);
+        }
+
+        .no-evento h3 {
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+            color: var(--error-color);
+        }
+
+        .no-evento p {
+            color: var(--light-gray);
+            margin-bottom: 30px;
+        }
+
+        /* Modal para crear nueva categoría */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: var(--dark-gray);
+            border: 2px solid var(--primary-color);
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0, 212, 255, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--medium-gray);
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .modal-header h3 {
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: var(--primary-color);
+            color: var(--black);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        /* Estilos para gestión de categorías */
+        .categorias-edicion {
+            margin-top: 10px;
+        }
+
+        .categorias-seleccionadas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+            min-height: 40px;
+            padding: 10px;
+            border: 1px solid var(--medium-gray);
+            border-radius: 5px;
+            background: var(--black);
+        }
+
+        .categoria-seleccionada {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--primary-color);
+            color: var(--black);
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .categoria-seleccionada:hover {
+            background: var(--secondary-color);
+            transform: translateY(-1px);
+        }
+
+        .btn-eliminar-categoria {
+            background: none;
+            border: none;
+            color: var(--black);
+            font-size: 0.8rem;
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .btn-eliminar-categoria:hover {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .sin-categorias {
+            color: var(--light-gray);
+            font-style: italic;
+            margin: 0;
+            text-align: center;
+            width: 100%;
+        }
+
+        .categorias-selector {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--medium-gray);
+            border-radius: 5px;
+            background: var(--black);
+            color: var(--white);
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 5px rgba(0, 212, 255, 0.3);
+        }
+
+        .sugerencias-categorias {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--dark-gray);
+            border: 1px solid var(--medium-gray);
+            border-top: none;
+            border-radius: 0 0 5px 5px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .sugerencia-categoria, .sugerencia-crear {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--medium-gray);
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .sugerencia-categoria:hover, .sugerencia-crear:hover {
+            background: var(--medium-gray);
+        }
+
+        .sugerencia-categoria:last-child, .sugerencia-crear:last-child {
+            border-bottom: none;
+        }
+
+        .categoria-nombre {
+            color: var(--white);
+            font-weight: 500;
+        }
+
+        .crear-texto {
+            color: var(--primary-color);
+            font-weight: 500;
+            font-style: italic;
+        }
+
+        .btn-añadir-categoria, .btn-crear-categoria {
+            background: var(--primary-color);
+            color: var(--black);
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-añadir-categoria:hover, .btn-crear-categoria:hover {
+            background: var(--secondary-color);
+            transform: scale(1.1);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            padding: 20px 30px;
+            border-top: 1px solid var(--medium-gray);
+            background: rgba(34, 34, 34, 0.5);
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .evento-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .evento-nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .evento-title {
+                font-size: 2rem;
+                min-width: auto;
+            }
+
+            .evento-title-section {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 20px;
+            }
+
+            .evento-title-container {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .evento-title-actions {
+                align-self: center;
+            }
+
+            .evento-categorias-line {
+                justify-content: center;
+                margin-top: 20px;
+            }
+            
+            .categorias-label {
+                display: block;
+                width: 100%;
+                text-align: center;
+                margin-bottom: 10px;
+                margin-right: 0;
+            }
+
+            .evento-badges {
+                justify-content: center;
+            }
+
+            .evento-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .evento-actions .btn {
+                margin: 5px 0;
+            }
+
+            .image-carousel-large {
+                height: 300px;
+            }
+
+            .participantes-grid {
+                grid-template-columns: 1fr;
+            }
+
+            /* Responsive para popup */
+            .popup-content {
+                width: 95%;
+                max-height: 95vh;
+            }
+
+            .popup-header,
+            .popup-body,
+            .popup-footer {
+                padding: 15px 20px;
+            }
+
+            .imagenes-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+                gap: 10px;
+            }
+
+            .imagen-preview {
+                height: 100px;
+            }
+
+            .popup-footer {
+                flex-direction: column-reverse;
+                gap: 10px;
+            }
+
+            .popup-footer .btn {
+                width: 100%;
+                min-width: auto;
+            }
+
+            /* Responsive para modal */
+            .modal-content {
+                width: 95%;
+                max-height: 95vh;
+            }
+
+            .modal-header,
+            .modal-body,
+            .modal-footer {
+                padding: 15px 20px;
+            }
+
+            /* Responsive para publicaciones */
+            .publicaciones-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .publicacion-imagen {
+                height: 150px;
+            }
+
+            .publicacion-content {
+                padding: 12px;
+            }
+
+        }
+
+
+    </style>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evently - Iniciar Sesión</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <!-- Header con logo y branding -->
+        <div class="auth-header">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <h1 class="logo-text">EVENTLY</h1>
+            </div>
+            <p class="tagline">Conecta, comparte, celebra</p>
+        </div>
+
+        <!-- Mensajes de estado -->
+        <div class="messages-container">
+            <div th:if="${error}" class="message message-error">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span th:text="${error}"></span>
+            </div>
+            <div th:if="${success}" class="message message-success">
+                <i class="fas fa-check-circle"></i>
+                <span th:text="${success}"></span>
+            </div>
+            <div th:if="${logout}" class="message message-success">
+                <i class="fas fa-hand-wave"></i>
+                <span>Has cerrado sesión correctamente</span>
+            </div>
+        </div>
+
+        <!-- Formulario principal -->
+        <div class="auth-form-container">
+            <div class="form-header">
+                <h2>Iniciar Sesión</h2>
+                <p>Accede a tu cuenta para continuar</p>
+            </div>
+
+            <form th:action="@{/login}" method="POST" class="auth-form">
+                <div class="form-group">
+                    <label for="username" class="form-label">
+                        <i class="fas fa-user"></i>
+                        Usuario
+                    </label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        name="username" 
+                        class="form-input"
+                        placeholder="Ingresa tu nombre de usuario"
+                        required
+                        autocomplete="username"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">
+                        <i class="fas fa-lock"></i>
+                        Contraseña
+                    </label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        class="form-input"
+                        placeholder="Ingresa tu contraseña"
+                        required
+                        autocomplete="current-password"
+                    >
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-full btn-lg">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Iniciar Sesión
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Enlaces de navegación -->
+        <div class="auth-footer">
+            <div class="divider">
+                <span>¿No tienes cuenta?</span>
+            </div>
+            <a th:href="@{/register}" class="btn btn-outline btn-lg">
+                <i class="fas fa-user-plus"></i>
+                Crear cuenta nueva
+            </a>
+        </div>
+
+        <!-- Decoración de fondo -->
+        <div class="background-decoration">
+            <div class="decoration-circle circle-1"></div>
+            <div class="decoration-circle circle-2"></div>
+            <div class="decoration-circle circle-3"></div>
+            <div class="decoration-circle circle-4"></div>
+            <div class="decoration-circle circle-5"></div>
+            <div class="decoration-circle circle-6"></div>
+        </div>
+    </div>
+</body>
+</html>

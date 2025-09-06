@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error - Evently</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body class="error-page">
+    <div class="page-container">
+        <div class="error-container">
+            <!-- Header con logo -->
+            <div class="error-header">
+                <h1 class="login-logo">EVENTLY</h1>
+                <div class="error-icon">⚠️</div>
+            </div>
+            
+            <!-- Mensaje principal -->
+            <div class="error-content">
+                <h2 class="error-title">¡Ups! Algo salió mal</h2>
+                <p class="error-description">Ha ocurrido un error inesperado en la aplicación.</p>
+                
+                <!-- Mensaje personalizado según el código de error -->
+                <div class="error-message">
+                    <div th:if="${status == 401}">
+                        <p class="error-custom">Credenciales inválidas. Verifica tu usuario y contraseña.</p>
+                    </div>
+                    <div th:if="${status == 404}">
+                        <p class="error-custom">La página que buscas no existe o ha sido movida.</p>
+                    </div>
+                    <div th:if="${status == 403}">
+                        <p class="error-custom">No tienes permisos para acceder a esta página.</p>
+                    </div>
+                    <div th:if="${status == 500}">
+                        <p class="error-custom">Error interno del servidor. Por favor, inténtalo más tarde.</p>
+                    </div>
+                    <div th:if="${status != 401 && status != 404 && status != 403 && status != 500}">
+                        <p class="error-custom">Se ha producido un error técnico.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detalles técnicos (colapsables) -->
+            <div class="error-details">
+                <button class="details-toggle" onclick="toggleDetails()">
+                    <span id="toggle-text">Mostrar detalles técnicos</span>
+                    <span id="toggle-icon">▼</span>
+                </button>
+                <div class="details-content" id="details-content">
+                    <div class="detail-item">
+                        <span class="detail-label">Código:</span>
+                        <span class="detail-value" th:text="${status}">500</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Mensaje:</span>
+                        <span class="detail-value" th:text="${error}">Error interno del servidor</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Ruta:</span>
+                        <span class="detail-value" th:text="${path}">/</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Timestamp:</span>
+                        <span class="detail-value" th:text="${#dates.format(timestamp, 'dd/MM/yyyy HH:mm:ss')}">2024-01-01</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navegación inteligente -->
+            <div class="error-navigation">
+                <div class="nav-buttons">
+                    <!-- Si hay sesión activa, ir al feed -->
+                    <div th:if="${session.UsuarioActual != null}">
+                        <a href="/feed" class="btn btn-primary btn-lg">
+                            🏠 Ir al Feed
+                        </a>
+                        <a href="/perfil" class="btn btn-outline">
+                            👤 Mi Perfil
+                        </a>
+                    </div>
+                    
+                    <!-- Si no hay sesión, ir al login -->
+                    <div th:unless="${session.UsuarioActual != null}">
+                        <a href="/" class="btn btn-primary btn-lg">
+                            🔑 Iniciar Sesión
+                        </a>
+                        <a href="/register" class="btn btn-outline">
+                            ✨ Registrarse
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Botón para volver atrás -->
+                <div class="back-button">
+                    <button onclick="goBack()" class="btn btn-text">
+                        ← Volver atrás
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Información de ayuda -->
+            <div class="error-help">
+                <p class="help-text">
+                    Si el problema persiste, puedes intentar:
+                </p>
+                <ul class="help-list">
+                    <li>Recargar la página</li>
+                    <li>Limpiar la caché del navegador</li>
+                    <li>Verificar tu conexión a internet</li>
+                    <li>Contactar al administrador si es necesario</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Función para mostrar/ocultar detalles técnicos
+        function toggleDetails() {
+            const content = document.getElementById('details-content');
+            const toggleText = document.getElementById('toggle-text');
+            const toggleIcon = document.getElementById('toggle-icon');
+            
+            if (content.style.display === 'none' || content.style.display === '') {
+                content.style.display = 'block';
+                toggleText.textContent = 'Ocultar detalles técnicos';
+                toggleIcon.textContent = '▲';
+            } else {
+                content.style.display = 'none';
+                toggleText.textContent = 'Mostrar detalles técnicos';
+                toggleIcon.textContent = '▼';
+            }
+        }
+        
+        // Función para volver atrás
+        function goBack() {
+            if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                // Si no hay historial, ir al inicio apropiado según la sesión
+                const hasSession = document.querySelector('[th\\:if="${session.UsuarioActual != null}"]');
+                if (hasSession) {
+                    window.location.href = '/feed';
+                } else {
+                    window.location.href = '/';
+                }
+            }
+        }
+        
+        // Mostrar información adicional para rutas protegidas sin sesión
+        window.addEventListener('DOMContentLoaded', function() {
+            const currentPath = window.location.pathname;
+            const protectedPaths = ['/feed', '/perfil', '/crearevento', '/crearpublicacion', '/mensajeria'];
+            const hasSession = document.querySelector('[th\\:if="${session.UsuarioActual != null}"]');
+            
+            // Si está en una ruta protegida sin sesión, mostrar información adicional
+            if (protectedPaths.some(path => currentPath.includes(path)) && !hasSession) {
+                const infoMessage = document.createElement('div');
+                infoMessage.className = 'info-message';
+                infoMessage.innerHTML = `
+                    <p><strong>ℹ️ Información:</strong> Esta es una ruta protegida que requiere autenticación.</p>
+                    <p>Para acceder, necesitas iniciar sesión primero.</p>
+                `;
+                document.querySelector('.error-content').appendChild(infoMessage);
+            }
+        });
+    </script>
+
+    <style>
+        /* Estilos específicos para la página de error */
+        .error-page {
+            background: linear-gradient(135deg, var(--black) 0%, var(--dark-gray) 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+
+        .error-container {
+            background: rgba(34, 34, 34, 0.95);
+            border-radius: 15px;
+            padding: 40px;
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 15px 35px rgba(0, 212, 255, 0.2);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .error-header {
+            margin-bottom: 30px;
+        }
+
+        .error-icon {
+            font-size: 4rem;
+            margin: 20px 0;
+            color: #ff6b6b;
+        }
+
+        .error-title {
+            color: var(--primary-color);
+            font-size: 2rem;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .error-description {
+            color: var(--white);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .error-message {
+            background: var(--dark-gray);
+            border-left: 4px solid #ff6b6b;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .error-custom {
+            color: #ff9999;
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .error-details {
+            margin: 30px 0;
+            border-top: 1px solid var(--medium-gray);
+            padding-top: 20px;
+        }
+
+        .details-toggle {
+            background: var(--dark-gray);
+            color: var(--white);
+            border: 1px solid var(--medium-gray);
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            font-size: 0.9rem;
+        }
+
+        .details-toggle:hover {
+            background: var(--medium-gray);
+            border-color: var(--primary-color);
+        }
+
+        .details-content {
+            display: none;
+            margin-top: 15px;
+            text-align: left;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--medium-gray);
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: var(--light-gray);
+            font-weight: bold;
+            min-width: 100px;
+        }
+
+        .detail-value {
+            color: var(--white);
+            word-break: break-all;
+        }
+
+        .error-navigation {
+            margin: 30px 0;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .back-button {
+            margin-top: 15px;
+        }
+
+        .error-help {
+            margin-top: 30px;
+            border-top: 1px solid var(--medium-gray);
+            padding-top: 20px;
+            text-align: left;
+        }
+
+        .help-text {
+            color: var(--light-gray);
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .help-list {
+            color: var(--white);
+            padding-left: 20px;
+        }
+
+        .help-list li {
+            margin: 8px 0;
+            color: var(--light-gray);
+        }
+
+        .info-message {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid var(--primary-color);
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            color: var(--primary-color);
+        }
+
+        .info-message p {
+            margin: 5px 0;
+        }
+
+        .info-message p:first-child {
+            font-weight: bold;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .error-container {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            .error-title {
+                font-size: 1.5rem;
+            }
+
+            .error-icon {
+                font-size: 3rem;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .nav-buttons .btn {
+                width: 100%;
+                max-width: 250px;
+            }
+
+            .detail-item {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .detail-label {
+                min-width: auto;
+            }
+        }
+    </style>
+</body>
+</html>

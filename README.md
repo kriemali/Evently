@@ -1,0 +1,152 @@
+# Evently - Aplicación de Eventos
+
+Evently es una aplicación web desarrollada con Spring Boot que permite a los usuarios crear, gestionar y participar en eventos.
+
+## Características
+
+- Gestión de usuarios y autenticación
+- Creación y gestión de eventos
+- Sistema de categorías
+- Mensajería entre usuarios
+- Publicaciones y comentarios
+- WebSocket para chat en tiempo real
+- Gestión de imágenes
+
+## Tecnologías
+
+- **Backend**: Spring Boot 3.5.3, Java 24
+- **Base de datos**: PostgreSQL
+- **Frontend**: Thymeleaf, HTML, CSS
+- **WebSocket**: Spring WebSocket
+- **Build**: Maven
+
+## Configuración Local
+
+### Prerrequisitos
+
+- Java 24 o superior
+- Maven 3.6+
+- PostgreSQL 12+
+
+### Instalación
+
+1. Clona el repositorio:
+```bash
+git clone <url-del-repositorio>
+cd evently-app
+```
+
+2. Configura la base de datos:
+   - Crea una base de datos PostgreSQL llamada `evently`
+   - Ejecuta el script `src/main/resources/ModeloDatosEvently.sql`
+
+3. Configura las variables de entorno:
+```bash
+# En src/main/resources/application.yaml
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/evently
+    username: tu_usuario
+    password: tu_contraseña
+```
+
+4. Ejecuta la aplicación:
+```bash
+./mvnw spring-boot:run
+```
+
+La aplicación estará disponible en `http://localhost:8080`
+
+## Despliegue en Render
+
+### Configuración Automática
+
+1. Conecta tu repositorio de GitLab a Render
+2. Render detectará automáticamente el archivo `render.yaml`
+3. Configurará la base de datos PostgreSQL automáticamente
+4. Desplegará la aplicación
+
+### Configuración Manual
+
+Si prefieres configurar manualmente:
+
+1. **Crear un nuevo servicio Web Service en Render**
+2. **Configurar el Build Command**: `./mvnw clean package -DskipTests`
+3. **Configurar el Start Command**: `java -jar target/main-0.0.1-SNAPSHOT.jar`
+4. **Configurar variables de entorno**:
+   - `SPRING_PROFILES_ACTIVE`: `production`
+   - `DATABASE_URL`: (se configura automáticamente con la base de datos)
+5. **Crear una base de datos PostgreSQL** en Render
+6. **Configurar el Health Check Path**: `/actuator/health`
+
+## Estructura del Proyecto
+
+```
+evently-app/
+├── src/
+│   └── main/
+│       ├── java/
+│       │   └── com/Evently/main/
+│       │       ├── bo/          # Business Objects (Entidades)
+│       │       ├── ctrl/        # Controladores
+│       │       ├── dao/         # Data Access Objects
+│       │       ├── srv/         # Servicios
+│       │       ├── config/      # Configuraciones
+│       │       └── websocket/   # WebSocket Handlers
+│       └── resources/
+│           ├── templates/       # Plantillas Thymeleaf
+│           ├── static/         # Archivos estáticos (CSS, JS)
+│           └── application*.yaml # Configuraciones
+├── pom.xml
+├── Dockerfile
+├── render.yaml
+└── README.md
+```
+
+## Variables de Entorno
+
+### Desarrollo
+- `SPRING_DATASOURCE_URL`: URL de la base de datos local
+- `SPRING_DATASOURCE_USERNAME`: Usuario de la base de datos
+- `SPRING_DATASOURCE_PASSWORD`: Contraseña de la base de datos
+
+### Producción (Render)
+- `DATABASE_URL`: URL completa de la base de datos (configurada automáticamente)
+- `SPRING_DATASOURCE_USERNAME`: Usuario de la base de datos (configurado automáticamente)
+- `SPRING_DATASOURCE_PASSWORD`: Contraseña de la base de datos (configurada automáticamente)
+- `SPRING_PROFILES_ACTIVE`: `production`
+
+## Base de Datos
+
+La aplicación utiliza PostgreSQL con las siguientes tablas principales:
+- `USUARIO`: Información de usuarios
+- `EVENTO`: Eventos creados
+- `CATEGORIA`: Categorías de eventos
+- `PUBLICACION`: Publicaciones relacionadas con eventos
+- `MENSAJE`: Mensajes entre usuarios
+- `IMAGEN`: Almacenamiento de imágenes
+
+## API Endpoints
+
+- `GET /`: Página principal
+- `GET /login`: Página de login
+- `POST /login`: Procesar login
+- `GET /register`: Página de registro
+- `POST /register`: Procesar registro
+- `GET /feed`: Feed de publicaciones
+- `GET /evento/{id}`: Detalles de evento
+- `POST /crear-evento`: Crear nuevo evento
+- `GET /perfil`: Perfil del usuario
+- `GET /mensajeria`: Chat de mensajería
+
+## Contribución
+
+1. Fork el proyecto
+2. Crea una rama para tu feature (`git checkout -b feature/AmazingFeature`)
+3. Commit tus cambios (`git commit -m 'Add some AmazingFeature'`)
+4. Push a la rama (`git push origin feature/AmazingFeature`)
+5. Abre un Pull Request
+
+## Licencia
+
+Este proyecto está bajo la Licencia MIT - ver el archivo [LICENSE](LICENSE) para detalles.
