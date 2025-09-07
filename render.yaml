@@ -3,11 +3,8 @@ services:
     name: evently-app
     env: java
     buildCommand: ./mvnw clean package -DskipTests
-    startCommand: java -jar target/Evently-0.0.1-SNAPSHOT.jar --spring.profiles.active=production
+    startCommand: java -jar target/Evently-0.0.1-SNAPSHOT.jar
     runtime: java-21
-    envVars:
-      - key: SPRING_PROFILES_ACTIVE
-        value: production
     healthCheckPath: /actuator/health
 
 databases:

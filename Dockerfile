@@ -32,4 +32,4 @@ RUN ./mvnw clean package -DskipTests || mvn clean package -DskipTests
 EXPOSE 8080
 
 # Comando para ejecutar la aplicación
-CMD ["java", "-jar", "target/Evently-0.0.1-SNAPSHOT.jar", "--spring.profiles.active=production"]
+CMD ["java", "-jar", "target/Evently-0.0.1-SNAPSHOT.jar"]

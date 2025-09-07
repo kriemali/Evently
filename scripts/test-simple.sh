@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# Script simple para probar la aplicación con configuración directa
-echo "🧪 Probando aplicación con configuración directa..."
+# Script simple para probar la aplicación
+echo "🧪 Probando aplicación Evently..."
 
 # Verificar que estamos en el directorio correcto
 if [ ! -f "pom.xml" ]; then
@@ -20,11 +20,12 @@ fi
 
 echo "✅ Compilación exitosa"
 
-# Ejecutar con perfil de producción
-echo "🚀 Ejecutando aplicación con perfil de producción..."
+# Ejecutar la aplicación
+echo "🚀 Ejecutando aplicación..."
 echo "📋 Configuración:"
-echo "   - Perfil: production"
 echo "   - Base de datos: PostgreSQL (Render)"
 echo "   - URL: jdbc:postgresql://dpg-d2uqo5juibrs73fv9910-a.frankfurt-postgres.render.com:5432/evently_db"
+echo "   - Usuario: evently_db_user"
+echo "   - Sin perfiles: Configuración directa"
 
-java -jar target/Evently-0.0.1-SNAPSHOT.jar --spring.profiles.active=production
+java -jar target/Evently-0.0.1-SNAPSHOT.jar

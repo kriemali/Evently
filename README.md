@@ -102,10 +102,10 @@ Si encuentras este error de base de datos:
 
 #### Error: "Failed to determine DatabaseDriver" o "Driver claims to not accept jdbcUrl"
 Si encuentras este error:
-1. **Verifica el perfil activo**: Debe ser `production` para usar la base de datos de Render
-2. **Configuración directa**: Los datos están en `application-prod.yaml` (no variables de entorno)
-3. **URL externa**: `jdbc:postgresql://dpg-d2uqo5juibrs73fv9910-a.frankfurt-postgres.render.com:5432/evently_db`
-4. **Prueba local**: `./scripts/test-prod-profile.sh`
+1. **Configuración directa**: Los datos están en `application.yaml` (sin perfiles)
+2. **URL externa**: `jdbc:postgresql://dpg-d2uqo5juibrs73fv9910-a.frankfurt-postgres.render.com:5432/evently_db`
+3. **Sin variables de entorno**: Configuración directa en el archivo YAML
+4. **Prueba local**: `./mvnw clean package -DskipTests && java -jar target/Evently-0.0.1-SNAPSHOT.jar`
 
 ### Base de Datos Interna de Render
 
@@ -117,13 +117,13 @@ La aplicación está configurada para usar la **base de datos PostgreSQL interna
 - ✅ **Backup automático**: Render maneja los backups
 - ✅ **Escalabilidad**: Incluida en el plan
 
-**Configuración de la base de datos (en `application-prod.yaml`):**
+**Configuración de la base de datos (en `application.yaml`):**
 - **Hostname**: `dpg-d2uqo5juibrs73fv9910-a.frankfurt-postgres.render.com`
 - **Puerto**: `5432`
 - **Base de datos**: `evently_db`
 - **Usuario**: `evently_db_user`
 - **Plan**: Free (gratuito)
-- **Configuración**: Directa en el archivo YAML (sin variables de entorno)
+- **Configuración**: Directa en el archivo YAML (sin perfiles ni variables de entorno)
 
 ### Configuración Manual
 
@@ -131,16 +131,14 @@ Si prefieres configurar manualmente:
 
 1. **Crear un nuevo servicio Web Service en Render**
 2. **Configurar el Build Command**: `./mvnw clean package -DskipTests`
-3. **Configurar el Start Command**: `java -jar target/Evently-0.0.1-SNAPSHOT.jar --spring.profiles.active=production`
+3. **Configurar el Start Command**: `java -jar target/Evently-0.0.1-SNAPSHOT.jar`
 4. **Crear una base de datos PostgreSQL** en Render
-5. **Configurar variables de entorno**:
-   - `SPRING_PROFILES_ACTIVE`: `production`
-6. **Configurar el Health Check Path**: `/actuator/health`
+5. **Configurar el Health Check Path**: `/actuator/health`
 
 **Nota**: 
-- **Desarrollo**: Usa `application.yaml` con valores por defecto locales
-- **Producción**: Usa `application-prod.yaml` con datos directos de Render
-- **Sin variables de entorno**: Configuración directa en archivos YAML
+- **Configuración única**: Solo `application.yaml` con datos directos de Render
+- **Sin perfiles**: Configuración simple y directa
+- **Sin variables de entorno**: Todo configurado en el archivo YAML
 
 ## Estructura del Proyecto
 
