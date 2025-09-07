@@ -100,12 +100,12 @@ Si encuentras este error de base de datos:
 3. Las variables `DATABASE_URL`, `SPRING_DATASOURCE_USERNAME` y `SPRING_DATASOURCE_PASSWORD` deben estar configuradas
 4. Ejecuta `./scripts/test-db-connection.sh` para verificar la conexión local
 
-#### Error: "Failed to determine DatabaseDriver"
+#### Error: "Failed to determine DatabaseDriver" o "Driver claims to not accept jdbcUrl"
 Si encuentras este error:
 1. **Verifica el perfil activo**: Debe ser `production` para usar la base de datos de Render
-2. **La aplicación NO arranca sin base de datos**: No hay fallback, requiere PostgreSQL
-3. **Configuración directa**: Los datos están en `application-prod.yaml` (no variables de entorno)
-4. **URL externa**: `jdbc:postgresql://dpg-d2uqo5juibrs73fv9910-a.frankfurt-postgres.render.com:5432/evently_db`
+2. **Configuración directa**: Los datos están en `application-prod.yaml` (no variables de entorno)
+3. **URL externa**: `jdbc:postgresql://dpg-d2uqo5juibrs73fv9910-a.frankfurt-postgres.render.com:5432/evently_db`
+4. **Prueba local**: `./scripts/test-prod-profile.sh`
 
 ### Base de Datos Interna de Render
 
@@ -137,7 +137,10 @@ Si prefieres configurar manualmente:
    - `SPRING_PROFILES_ACTIVE`: `production`
 6. **Configurar el Health Check Path**: `/actuator/health`
 
-**Nota**: Los datos de la base de datos están configurados directamente en `application-prod.yaml`
+**Nota**: 
+- **Desarrollo**: Usa `application.yaml` con valores por defecto locales
+- **Producción**: Usa `application-prod.yaml` con datos directos de Render
+- **Sin variables de entorno**: Configuración directa en archivos YAML
 
 ## Estructura del Proyecto
 
