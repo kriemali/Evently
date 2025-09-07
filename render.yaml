@@ -9,26 +9,16 @@ services:
       - key: SPRING_PROFILES_ACTIVE
         value: production
       - key: DATABASE_URL
-        fromDatabase:
-          name: evently-db
-          property: connectionString
-      - key: SPRING_DATASOURCE_URL
-        fromDatabase:
-          name: evently-db
-          property: connectionString
+        value: jdbc:postgresql://dpg-d2uqo5juibrs73fv9910-a:5432/evently_db
       - key: SPRING_DATASOURCE_USERNAME
-        fromDatabase:
-          name: evently-db
-          property: user
+        value: evently_db_user
       - key: SPRING_DATASOURCE_PASSWORD
-        fromDatabase:
-          name: evently-db
-          property: password
+        value: as7quOiUddX69LqVOOXPkXNNcYzDEAG2
     healthCheckPath: /actuator/health
 
 databases:
   - name: evently-db
-    databaseName: evently
-    user: evently_user
+    databaseName: evently_db
+    user: evently_db_user
     plan: free
     initScript: scripts/init-db.sql
