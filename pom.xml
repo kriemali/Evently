@@ -11,7 +11,7 @@
 	<groupId>com.Evently</groupId>
 	<artifactId>Evently</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>main</name>
+	<name>Evently</name>
 	<description>Aplicacion Evently</description>
 	<url/>
 	<licenses>

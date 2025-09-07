@@ -25,6 +25,12 @@ RUN ./mvnw dependency:go-offline -B || mvn dependency:go-offline -B
 # Copiar código fuente
 COPY src ./src
 
+# Copiar script de inicio
+COPY start.sh .
+
+# Hacer el script ejecutable
+RUN chmod +x start.sh
+
 # Compilar la aplicación
 RUN ./mvnw clean package -DskipTests || mvn clean package -DskipTests
 
@@ -32,4 +38,4 @@ RUN ./mvnw clean package -DskipTests || mvn clean package -DskipTests
 EXPOSE 8080
 
 # Comando para ejecutar la aplicación
-CMD ["java", "-jar", "target/main-0.0.1-SNAPSHOT.jar"]
+CMD ["./start.sh"]

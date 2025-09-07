@@ -85,6 +85,13 @@ Si encuentras errores de versión de Java:
 2. Verifica que `JAVA_HOME` esté configurado correctamente
 3. Ejecuta `./scripts/test-java21.sh` para verificar la configuración
 
+#### Error: "Unable to access jarfile"
+Si encuentras este error en Render:
+1. El script `start.sh` encuentra automáticamente el JAR correcto
+2. Verifica que el build se complete exitosamente
+3. El JAR se genera como `target/Evently-0.0.1-SNAPSHOT.jar`
+4. Ejecuta `./scripts/verify-build.sh` para verificar el build local
+
 ### Configuración Manual
 
 Si prefieres configurar manualmente:
