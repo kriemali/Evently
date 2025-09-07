@@ -3,17 +3,11 @@ services:
     name: evently-app
     env: java
     buildCommand: ./mvnw clean package -DskipTests
-    startCommand: chmod +x start.sh && ./start.sh
+    startCommand: java -jar target/Evently-0.0.1-SNAPSHOT.jar --spring.profiles.active=production
     runtime: java-21
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: production
-      - key: DATABASE_URL
-        value: jdbc:postgresql://dpg-d2uqo5juibrs73fv9910-a.frankfurt-postgres.render.com:5432/evently_db
-      - key: SPRING_DATASOURCE_USERNAME
-        value: evently_db_user
-      - key: SPRING_DATASOURCE_PASSWORD
-        value: as7quOiUddX69LqVOOXPkXNNcYzDEAG2
     healthCheckPath: /actuator/health
 
 databases:

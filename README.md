@@ -100,12 +100,12 @@ Si encuentras este error de base de datos:
 3. Las variables `DATABASE_URL`, `SPRING_DATASOURCE_USERNAME` y `SPRING_DATASOURCE_PASSWORD` deben estar configuradas
 4. Ejecuta `./scripts/test-db-connection.sh` para verificar la conexión local
 
-#### Error: "Failed to determine DatabaseDriver" o "Variables de entorno no configuradas"
+#### Error: "Failed to determine DatabaseDriver"
 Si encuentras este error:
-1. **Verifica las variables de entorno**: `DATABASE_URL`, `SPRING_DATASOURCE_USERNAME` y `SPRING_DATASOURCE_PASSWORD`
+1. **Verifica el perfil activo**: Debe ser `production` para usar la base de datos de Render
 2. **La aplicación NO arranca sin base de datos**: No hay fallback, requiere PostgreSQL
-3. **URL externa correcta**: `jdbc:postgresql://dpg-d2uqo5juibrs73fv9910-a.frankfurt-postgres.render.com:5432/evently_db`
-4. **Prueba local**: `./scripts/test-production.sh`
+3. **Configuración directa**: Los datos están en `application-prod.yaml` (no variables de entorno)
+4. **URL externa**: `jdbc:postgresql://dpg-d2uqo5juibrs73fv9910-a.frankfurt-postgres.render.com:5432/evently_db`
 
 ### Base de Datos Interna de Render
 
@@ -117,12 +117,13 @@ La aplicación está configurada para usar la **base de datos PostgreSQL interna
 - ✅ **Backup automático**: Render maneja los backups
 - ✅ **Escalabilidad**: Incluida en el plan
 
-**Configuración de la base de datos:**
+**Configuración de la base de datos (en `application-prod.yaml`):**
 - **Hostname**: `dpg-d2uqo5juibrs73fv9910-a.frankfurt-postgres.render.com`
 - **Puerto**: `5432`
 - **Base de datos**: `evently_db`
 - **Usuario**: `evently_db_user`
 - **Plan**: Free (gratuito)
+- **Configuración**: Directa en el archivo YAML (sin variables de entorno)
 
 ### Configuración Manual
 
@@ -130,14 +131,13 @@ Si prefieres configurar manualmente:
 
 1. **Crear un nuevo servicio Web Service en Render**
 2. **Configurar el Build Command**: `./mvnw clean package -DskipTests`
-3. **Configurar el Start Command**: `chmod +x start.sh && ./start.sh`
+3. **Configurar el Start Command**: `java -jar target/Evently-0.0.1-SNAPSHOT.jar --spring.profiles.active=production`
 4. **Crear una base de datos PostgreSQL** en Render
 5. **Configurar variables de entorno**:
    - `SPRING_PROFILES_ACTIVE`: `production`
-   - `DATABASE_URL`: (se configura automáticamente con la base de datos)
-   - `SPRING_DATASOURCE_USERNAME`: (se configura automáticamente)
-   - `SPRING_DATASOURCE_PASSWORD`: (se configura automáticamente)
 6. **Configurar el Health Check Path**: `/actuator/health`
+
+**Nota**: Los datos de la base de datos están configurados directamente en `application-prod.yaml`
 
 ## Estructura del Proyecto
 
