@@ -1,8 +1,12 @@
-# Usar OpenJDK 21 como base (compatible con Java 24)
+# Usar OpenJDK 21 como base
 FROM openjdk:21-jdk-slim
 
-# Instalar Maven
-RUN apt-get update && apt-get install -y maven && rm -rf /var/lib/apt/lists/*
+# Instalar Maven y herramientas necesarias
+RUN apt-get update && apt-get install -y maven curl && rm -rf /var/lib/apt/lists/*
+
+# Configurar variables de entorno para Java
+ENV JAVA_HOME=/usr/local/openjdk-21
+ENV PATH=$JAVA_HOME/bin:$PATH
 
 # Establecer directorio de trabajo
 WORKDIR /app

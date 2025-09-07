@@ -14,7 +14,7 @@ Evently es una aplicación web desarrollada con Spring Boot que permite a los us
 
 ## Tecnologías
 
-- **Backend**: Spring Boot 3.5.3, Java 24
+- **Backend**: Spring Boot 3.5.3, Java 21
 - **Base de datos**: PostgreSQL
 - **Frontend**: Thymeleaf, HTML, CSS
 - **WebSocket**: Spring WebSocket
@@ -24,7 +24,7 @@ Evently es una aplicación web desarrollada con Spring Boot que permite a los us
 
 ### Prerrequisitos
 
-- Java 24 o superior
+- Java 21 o superior
 - Maven 3.6+
 - PostgreSQL 12+
 
@@ -78,6 +78,12 @@ Si encuentras este error durante el build:
 El Dockerfile incluye Maven como fallback, pero es recomendable tener el wrapper:
 1. Ejecuta `./mvnw clean package` localmente para generar el wrapper
 2. Asegúrate de que `mvnw` y `mvnw.cmd` estén en el repositorio
+
+#### Error: "Java version not supported"
+Si encuentras errores de versión de Java:
+1. Asegúrate de tener Java 21 instalado
+2. Verifica que `JAVA_HOME` esté configurado correctamente
+3. Ejecuta `./scripts/test-java21.sh` para verificar la configuración
 
 ### Configuración Manual
 

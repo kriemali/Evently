@@ -3,7 +3,7 @@
 # Script de despliegue para Evently
 # Este script automatiza el proceso de despliegue en Render
 
-echo "🚀 Iniciando proceso de despliegue de Evently..."
+echo "🚀 Iniciando proceso de despliegue de Evently (Java 21)..."
 
 # Verificar que estamos en el directorio correcto
 if [ ! -f "pom.xml" ]; then
