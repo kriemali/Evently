@@ -9,7 +9,7 @@ services:
       - key: SPRING_PROFILES_ACTIVE
         value: production
       - key: DATABASE_URL
-        value: jdbc:postgresql://dpg-d2uqo5juibrs73fv9910-a:5432/evently_db
+        value: jdbc:postgresql://dpg-d2uqo5juibrs73fv9910-a.frankfurt-postgres.render.com:5432/evently_db
       - key: SPRING_DATASOURCE_USERNAME
         value: evently_db_user
       - key: SPRING_DATASOURCE_PASSWORD

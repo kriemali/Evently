@@ -102,10 +102,10 @@ Si encuentras este error de base de datos:
 
 #### Error: "Failed to determine DatabaseDriver"
 Si encuentras este error:
-1. La aplicación usa automáticamente H2 en memoria como fallback
-2. El perfil `fallback` se activa cuando no hay variables de entorno de base de datos
-3. Los datos se pierden al reiniciar (es normal en modo fallback)
-4. Para usar PostgreSQL, configura las variables de entorno correctamente
+1. Verifica que las variables de entorno de base de datos estén configuradas
+2. La aplicación requiere conexión a PostgreSQL para funcionar
+3. Sin base de datos, la aplicación no se iniciará
+4. Configura correctamente `DATABASE_URL`, `SPRING_DATASOURCE_USERNAME` y `SPRING_DATASOURCE_PASSWORD`
 
 ### Base de Datos Interna de Render
 
@@ -118,7 +118,7 @@ La aplicación está configurada para usar la **base de datos PostgreSQL interna
 - ✅ **Escalabilidad**: Incluida en el plan
 
 **Configuración de la base de datos:**
-- **Hostname**: `dpg-d2uqo5juibrs73fv9910-a`
+- **Hostname**: `dpg-d2uqo5juibrs73fv9910-a.frankfurt-postgres.render.com`
 - **Puerto**: `5432`
 - **Base de datos**: `evently_db`
 - **Usuario**: `evently_db_user`

@@ -25,26 +25,20 @@ fi
 
 echo "📦 Tamaño del JAR: $(du -h "$JAR_FILE" | cut -f1)"
 
-# Verificar si las variables de entorno están configuradas
+# Verificar que las variables de entorno estén configuradas
 if [ -z "$DATABASE_URL" ] || [ -z "$SPRING_DATASOURCE_USERNAME" ]; then
-    echo "⚠️  Variables de entorno de base de datos no configuradas"
-    echo "🔄 Usando perfil de fallback con H2 en memoria"
-    export SPRING_PROFILES_ACTIVE=fallback
-else
-    echo "✅ Variables de entorno de base de datos configuradas"
-    # Si estamos en Render, usar perfil específico
-    if [[ "$DATABASE_URL" == *"dpg-d2uqo5juibrs73fv9910-a"* ]]; then
-        echo "🎯 Detectada base de datos de Render, usando perfil 'render'"
-        export SPRING_PROFILES_ACTIVE=render
-    else
-        export SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-production}
-    fi
+    echo "❌ Error: Variables de entorno de base de datos no configuradas"
+    echo "💡 La aplicación requiere conexión a base de datos para funcionar"
+    exit 1
 fi
+
+echo "✅ Variables de entorno de base de datos configuradas"
+export SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-production}
 
 # Mostrar configuración de base de datos (sin mostrar contraseña)
 echo "🔧 Configuración de base de datos:"
-echo "   - URL: ${DATABASE_URL:-'H2 en memoria'}"
-echo "   - Usuario: ${SPRING_DATASOURCE_USERNAME:-'sa'}"
+echo "   - URL: ${DATABASE_URL}"
+echo "   - Usuario: ${SPRING_DATASOURCE_USERNAME}"
 echo "   - Perfil: $SPRING_PROFILES_ACTIVE"
 
 # Ejecutar la aplicación

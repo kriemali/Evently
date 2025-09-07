@@ -1,7 +1,7 @@
 # Configuración específica para la base de datos de Render
 spring:
   datasource:
-    url: jdbc:postgresql://dpg-d2uqo5juibrs73fv9910-a:5432/evently_db
+    url: jdbc:postgresql://dpg-d2uqo5juibrs73fv9910-a.frankfurt-postgres.render.com:5432/evently_db
     username: evently_db_user
     password: as7quOiUddX69LqVOOXPkXNNcYzDEAG2
     driver-class-name: org.postgresql.Driver
