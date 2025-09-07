@@ -66,6 +66,19 @@ La aplicación estará disponible en `http://localhost:8080`
 3. Configurará la base de datos PostgreSQL automáticamente
 4. Desplegará la aplicación
 
+### Solución de Problemas
+
+#### Error: ".mvn directory not found"
+Si encuentras este error durante el build:
+1. Asegúrate de que el directorio `.mvn` esté en el repositorio
+2. El archivo `.mvn/maven-wrapper.properties` debe estar presente
+3. Si falta, ejecuta: `mkdir .mvn && echo "distributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.6/apache-maven-3.9.6-bin.zip" > .mvn/maven-wrapper.properties`
+
+#### Error: "Maven wrapper not found"
+El Dockerfile incluye Maven como fallback, pero es recomendable tener el wrapper:
+1. Ejecuta `./mvnw clean package` localmente para generar el wrapper
+2. Asegúrate de que `mvnw` y `mvnw.cmd` estén en el repositorio
+
 ### Configuración Manual
 
 Si prefieres configurar manualmente:

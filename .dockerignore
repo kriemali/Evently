@@ -1,0 +1,44 @@
+# Ignorar archivos innecesarios para el build de Docker
+
+# Directorio target (se compila dentro del contenedor)
+target/
+
+# Archivos de IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Archivos temporales
+*.tmp
+*.temp
+
+# Git
+.git/
+.gitignore
+
+# Documentación
+README.md
+HELP.md
+
+# Scripts de desarrollo
+scripts/
+
+# Archivos de configuración local
+.env
+env.example
+
+# Archivos de Render
+render.yaml
+
+# Archivos de GitLab CI
+.gitlab-ci.yml
