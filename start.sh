@@ -26,9 +26,13 @@ fi
 echo "📦 Tamaño del JAR: $(du -h "$JAR_FILE" | cut -f1)"
 
 # Verificar que las variables de entorno estén configuradas
-if [ -z "$DATABASE_URL" ] || [ -z "$SPRING_DATASOURCE_USERNAME" ]; then
+if [ -z "$DATABASE_URL" ] || [ -z "$SPRING_DATASOURCE_USERNAME" ] || [ -z "$SPRING_DATASOURCE_PASSWORD" ]; then
     echo "❌ Error: Variables de entorno de base de datos no configuradas"
     echo "💡 La aplicación requiere conexión a base de datos para funcionar"
+    echo "🔍 Variables encontradas:"
+    echo "   - DATABASE_URL: ${DATABASE_URL:-'NO CONFIGURADA'}"
+    echo "   - SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME:-'NO CONFIGURADA'}"
+    echo "   - SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:-'NO CONFIGURADA'}"
     exit 1
 fi
 

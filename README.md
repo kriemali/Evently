@@ -100,12 +100,12 @@ Si encuentras este error de base de datos:
 3. Las variables `DATABASE_URL`, `SPRING_DATASOURCE_USERNAME` y `SPRING_DATASOURCE_PASSWORD` deben estar configuradas
 4. Ejecuta `./scripts/test-db-connection.sh` para verificar la conexión local
 
-#### Error: "Failed to determine DatabaseDriver"
+#### Error: "Failed to determine DatabaseDriver" o "Variables de entorno no configuradas"
 Si encuentras este error:
-1. Verifica que las variables de entorno de base de datos estén configuradas
-2. La aplicación requiere conexión a PostgreSQL para funcionar
-3. Sin base de datos, la aplicación no se iniciará
-4. Configura correctamente `DATABASE_URL`, `SPRING_DATASOURCE_USERNAME` y `SPRING_DATASOURCE_PASSWORD`
+1. **Verifica las variables de entorno**: `DATABASE_URL`, `SPRING_DATASOURCE_USERNAME` y `SPRING_DATASOURCE_PASSWORD`
+2. **La aplicación NO arranca sin base de datos**: No hay fallback, requiere PostgreSQL
+3. **URL externa correcta**: `jdbc:postgresql://dpg-d2uqo5juibrs73fv9910-a.frankfurt-postgres.render.com:5432/evently_db`
+4. **Prueba local**: `./scripts/test-production.sh`
 
 ### Base de Datos Interna de Render
 
