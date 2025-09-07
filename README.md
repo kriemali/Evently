@@ -92,6 +92,13 @@ Si encuentras este error en Render:
 3. El JAR se genera como `target/Evently-0.0.1-SNAPSHOT.jar`
 4. Ejecuta `./scripts/verify-build.sh` para verificar el build local
 
+#### Error: "Connection to localhost:5433 refused"
+Si encuentras este error de base de datos:
+1. La aplicación está usando configuración local en lugar de las variables de Render
+2. Verifica que `SPRING_PROFILES_ACTIVE=production` esté configurado
+3. Las variables `DATABASE_URL`, `SPRING_DATASOURCE_USERNAME` y `SPRING_DATASOURCE_PASSWORD` deben estar configuradas
+4. Ejecuta `./scripts/test-db-connection.sh` para verificar la conexión local
+
 ### Configuración Manual
 
 Si prefieres configurar manualmente:

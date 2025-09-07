@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5433/postgres
-    username: postgres
-    password: 2263
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5433/postgres}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:2263}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -21,7 +21,7 @@ spring:
       file-size-threshold: 2KB
 
 server:
-  port: 8080
+  port: ${PORT:8080}
   tomcat:
     max-http-form-post-size: 50MB
     max-connections: 8192

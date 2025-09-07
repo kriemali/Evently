@@ -26,7 +26,13 @@ fi
 echo "📦 Tamaño del JAR: $(du -h "$JAR_FILE" | cut -f1)"
 
 # Configurar variables de entorno para producción
-export SPRING_PROFILES_ACTIVE=production
+export SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-production}
+
+# Mostrar configuración de base de datos (sin mostrar contraseña)
+echo "🔧 Configuración de base de datos:"
+echo "   - URL: ${DATABASE_URL:-'No configurada'}"
+echo "   - Usuario: ${SPRING_DATASOURCE_USERNAME:-'No configurado'}"
+echo "   - Perfil: $SPRING_PROFILES_ACTIVE"
 
 # Ejecutar la aplicación
 echo "🎯 Ejecutando: java -jar $JAR_FILE"
