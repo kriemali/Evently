@@ -20,9 +20,8 @@ public class EmailSrv {
             message.setText(crearMensajePin(pin));
             
             mailSender.send(message);
-            System.out.println("✅ Email de recuperación enviado a: " + email);
         } catch (Exception e) {
-            System.err.println("❌ Error enviando email: " + e.getMessage());
+            System.err.println("Error enviando email: " + e.getMessage());
             throw new RuntimeException("Error enviando email de recuperación", e);
         }
     }
@@ -36,9 +35,8 @@ public class EmailSrv {
             message.setText(crearMensajeConfirmacion(nombreUsuario, nombreEvento, confirmacionUrl));
             
             mailSender.send(message);
-            System.out.println("✅ Email de confirmación de participación enviado a: " + email);
         } catch (Exception e) {
-            System.err.println("❌ Error enviando email de confirmación: " + e.getMessage());
+            System.err.println("Error enviando email de confirmación: " + e.getMessage());
             throw new RuntimeException("Error enviando email de confirmación de participación", e);
         }
     }

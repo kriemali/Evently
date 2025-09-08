@@ -292,8 +292,6 @@
         // Variable global para controlar la visibilidad del label de admin
         window.mostrarVistaAdmin = window.usuarioActual && window.usuarioActual.admin;
         
-        console.log('Usuario actual procesado en Thymeleaf:', window.usuarioActual);
-        console.log('Mostrar vista admin:', window.mostrarVistaAdmin);
     </script>
     
     <script>
@@ -402,8 +400,6 @@
                 // Cargar datos del usuario actual (ya procesados en el script de Thymeleaf)
                 this.usuarioActual = window.usuarioActual || { id: null, admin: false };
                 
-                console.log('Usuario actual cargado en Vue:', this.usuarioActual);
-                console.log('Mostrar vista admin (desde Thymeleaf):', window.mostrarVistaAdmin);
             },
             methods: {
                 loadUserData() {
@@ -453,14 +449,11 @@
 
                 // Métodos para publicaciones
                 loadPublications() {
-                    console.log('Cargando publicaciones...');
                     
                     if (typeof window.publicacionesThymeleaf !== 'undefined' && window.publicacionesThymeleaf) {
                         const publicaciones = window.publicacionesThymeleaf;
                         const imagenesMap = window.primeraImagenPorPublicacion || {};
                         
-                        console.log('Publicaciones encontradas:', publicaciones);
-                        console.log('Mapa de imágenes:', imagenesMap);
                         
                         this.publications = publicaciones.map(pub => {
                             // Usar el ID de imagen para crear URL, igual que la foto de perfil
@@ -478,9 +471,7 @@
                             };
                         });
                         
-                        console.log('Publicaciones procesadas:', this.publications);
                     } else {
-                        console.log('No se encontraron publicaciones');
                         this.publications = [];
                     }
                 },
@@ -495,7 +486,6 @@
 
                 // Manejar click en publicación para redirigir
                 viewPublication(publicationId) {
-                    console.log('Ver publicación:', publicationId);
                     // Redirigir a la página de publicación completa
                     window.location.href = `/publicacion/${publicationId}`;
                 },

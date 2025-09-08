@@ -29,7 +29,7 @@ public class CategoriaDAO {
             }
             return 0;
         } catch (SQLException e) {
-            System.out.println("Error CategoriaDAO.insert: " + e);
+            System.err.println("Error CategoriaDAO.insert: " + e);
             return 0;
         }
     }
@@ -47,7 +47,7 @@ public class CategoriaDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error CategoriaDAO.getById: " + e);
+            System.err.println("Error CategoriaDAO.getById: " + e);
         }
         return categoria;
     }
@@ -62,7 +62,7 @@ public class CategoriaDAO {
             int affectedRows = stmt.executeUpdate();
             return affectedRows > 0;
         } catch (SQLException e) {
-            System.out.println("Error CategoriaDAO.update: " + e);
+            System.err.println("Error CategoriaDAO.update: " + e);
             return false;
         }
     }
@@ -84,7 +84,7 @@ public class CategoriaDAO {
                 return affectedRows > 0;
             }
         } catch (SQLException e) {
-            System.out.println("Error CategoriaDAO.delete: " + e);
+            System.err.println("Error CategoriaDAO.delete: " + e);
             return false;
         }
     }
@@ -114,7 +114,7 @@ public class CategoriaDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error CategoriaDAO.buscador: " + e);
+            System.err.println("Error CategoriaDAO.buscador: " + e);
         }
         
         return categorias;

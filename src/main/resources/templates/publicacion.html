@@ -935,9 +935,6 @@
         window.usuarioActualId = /*[[${usuario != null ? usuario.id : 0}]]*/ 0;
         window.usuarioActualAdmin = /*[[${usuario != null ? usuario.admin : false}]]*/ false;
         
-        console.log('DEBUG: publicacionId =', publicacionId);
-        console.log('DEBUG: isLiked =', isLiked);
-        console.log('DEBUG: likeCount =', likeCount);
 
         // Character counters
         const commentTextarea = document.getElementById('commentTextarea');
@@ -983,7 +980,6 @@
 
         // Toggle like functionality
         async function toggleLike() {
-            console.log('DEBUG: toggleLike called with publicacionId =', publicacionId);
             try {
                 const response = await fetch(`/publicacion/${publicacionId}/like`, {
                     method: 'POST',

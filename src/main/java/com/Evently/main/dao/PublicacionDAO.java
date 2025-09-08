@@ -33,7 +33,7 @@ public class PublicacionDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error: PublicacionDAO: " + e);
+            System.err.println("Error: PublicacionDAO: " + e);
         }
         return (idcreado);
     }
@@ -58,7 +58,7 @@ public class PublicacionDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error PublicacionDAO:" + e);
+            System.err.println("Error PublicacionDAO:" + e);
         }
         return publicacion;
     }
@@ -91,7 +91,7 @@ public class PublicacionDAO {
 
             return stmt.executeUpdate() > 0; // Retorna `true` si la actualización fue exitosa
         } catch (SQLException e) {
-            System.out.println("Error PublicacionDAO: " + e);
+            System.err.println("Error PublicacionDAO: " + e);
             return false;
         }
     }
@@ -120,7 +120,7 @@ public class PublicacionDAO {
                 return affectedRows > 0;
             }
         } catch (SQLException e) {
-            System.out.println("Error PublicacionDAO.deletebyId: " + e);
+            System.err.println("Error PublicacionDAO.deletebyId: " + e);
             return false;
         }
     }
@@ -140,7 +140,7 @@ public class PublicacionDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error PublicacionDAO: " + e);
+            System.err.println("Error PublicacionDAO: " + e);
         }
 
         return publicacionesList;
@@ -159,7 +159,7 @@ public class PublicacionDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error PublicacionDAO: " + e);
+            System.err.println("Error PublicacionDAO: " + e);
         }
         return publicacionesList;
 
@@ -180,7 +180,7 @@ public class PublicacionDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error PublicacionDAO: " + e);
+            System.err.println("Error PublicacionDAO: " + e);
         }
 
         return publicacionesList;
@@ -198,7 +198,7 @@ public class PublicacionDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error PublicacionDAO: " + e);
+            System.err.println("Error PublicacionDAO: " + e);
         }
         return likeado;
     }
@@ -210,7 +210,7 @@ public class PublicacionDAO {
             stmt.setInt(2, idusuario);
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Error PublicacionDAO: " + e);
+            System.err.println("Error PublicacionDAO: " + e);
             return false;
         }
     }
@@ -222,7 +222,7 @@ public class PublicacionDAO {
             stmt.setInt(2, idusuario);
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Error PublicacionDAO: " + e);
+            System.err.println("Error PublicacionDAO: " + e);
             return false;
         }
     }
@@ -244,7 +244,7 @@ public class PublicacionDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error PublicacionDAO.getLikesByPublicacion: " + e);
+            System.err.println("Error PublicacionDAO.getLikesByPublicacion: " + e);
         }
         return likesList;
     }
@@ -260,7 +260,7 @@ public class PublicacionDAO {
 
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Error PublicacionDAO.addImagen: " + e);
+            System.err.println("Error PublicacionDAO.addImagen: " + e);
             return false;
         }
     }
@@ -274,7 +274,7 @@ public class PublicacionDAO {
             stmt.setInt(2, imagenId);
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Error PublicacionDAO.deleteImagen: " + e);
+            System.err.println("Error PublicacionDAO.deleteImagen: " + e);
             return false;
         }
     }
@@ -295,7 +295,7 @@ public class PublicacionDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error PublicacionDAO.getImagenes: " + e);
+            System.err.println("Error PublicacionDAO.getImagenes: " + e);
         }
         return imagenes;
     }
@@ -314,7 +314,7 @@ public class PublicacionDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error PublicacionDAO.existePublicacionUsuarioEvento: " + e);
+            System.err.println("Error PublicacionDAO.existePublicacionUsuarioEvento: " + e);
         }
         return false;
     }
@@ -325,7 +325,7 @@ public class PublicacionDAO {
         try (Connection conn = Connect.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
-            System.out.println("DEBUG - Ejecutando consulta: " + sql);
+            System.err.println("DEBUG - Ejecutando consulta: " + sql);
             try (ResultSet rs = stmt.executeQuery()) {
                 int count = 0;
                 while (rs.next()) {
@@ -338,10 +338,10 @@ public class PublicacionDAO {
                         rs.getTimestamp("f_creacion")
                     ));
                 }
-                System.out.println("DEBUG - PublicacionDAO.getAll() encontró " + count + " registros");
+                System.err.println("DEBUG - PublicacionDAO.getAll() encontró " + count + " registros");
             }
         } catch (SQLException e) {
-            System.out.println("Error PublicacionDAO.getAll: " + e);
+            System.err.println("Error PublicacionDAO.getAll: " + e);
             e.printStackTrace();
         }
         return publicaciones;

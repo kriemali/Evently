@@ -46,7 +46,7 @@ public class UsuarioDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println(e);
+            System.err.println(e);
         }
         return (idcreado);
     }
@@ -73,7 +73,7 @@ public class UsuarioDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error UsuarioDAO.login: " + e);
+            System.err.println("Error UsuarioDAO.login: " + e);
         }
         
         return loginExitoso;
@@ -94,7 +94,7 @@ public class UsuarioDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println(e);
+            System.err.println(e);
         }
         return exists;
     }
@@ -114,7 +114,7 @@ public class UsuarioDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println(e);
+            System.err.println(e);
         }
         return exists;
     }
@@ -145,7 +145,7 @@ public class UsuarioDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println(e);
+            System.err.println(e);
         }
         return usuario;
     }
@@ -186,7 +186,7 @@ public class UsuarioDAO {
                 return affectedRows > 0;
             }
         } catch (SQLException e) {
-            System.out.println("Error UsuarioDAO.deletebyId: " + e);
+            System.err.println("Error UsuarioDAO.deletebyId: " + e);
             return false;
         }
     }
@@ -219,7 +219,7 @@ public class UsuarioDAO {
 
             return stmt.executeUpdate() > 0; // Retorna `true` si la actualización fue exitosa
         } catch (SQLException e) {
-            System.out.println("Error UsuarioDAO: " + e);
+            System.err.println("Error UsuarioDAO: " + e);
             return false;
         }
     }
@@ -250,7 +250,7 @@ public class UsuarioDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println(e);
+            System.err.println(e);
         }
         return usuario;
     }
@@ -395,7 +395,7 @@ public class UsuarioDAO {
                 deleteStmt.setInt(2, solicitante);
                 int deletedRows = deleteStmt.executeUpdate();
                 if (deletedRows > 0) {
-                    System.out.println("Eliminado registro de rechazo previo: receptor=" + receptor + " -> solicitante=" + solicitante);
+                    System.err.println("Eliminado registro de rechazo previo: receptor=" + receptor + " -> solicitante=" + solicitante);
                 }
             }
             
@@ -419,7 +419,7 @@ public class UsuarioDAO {
                             insertStmt.setInt(3, 2);
                             insertStmt.executeUpdate();
                         }
-                        System.out.println("Solicitudes mutuas aceptadas: " + solicitante + " <-> " + receptor);
+                        System.err.println("Solicitudes mutuas aceptadas: " + solicitante + " <-> " + receptor);
                         return 2;
                     } else {
                         // Paso 3: Verificar si ya existe una solicitud del solicitante al receptor
@@ -431,11 +431,11 @@ public class UsuarioDAO {
                                     int estadoExistente = existingRs.getInt("estado");
                                     if (estadoExistente == 1) {
                                         // Ya existe una solicitud pendiente
-                                        System.out.println("Ya existe una solicitud pendiente de " + solicitante + " a " + receptor);
+                                        System.err.println("Ya existe una solicitud pendiente de " + solicitante + " a " + receptor);
                                         return 1;
                                     } else if (estadoExistente == 3) {
                                         // Existe un rechazo, no se puede enviar nueva solicitud
-                                        System.out.println("Solicitud bloqueada por rechazo previo de " + receptor + " a " + solicitante);
+                                        System.err.println("Solicitud bloqueada por rechazo previo de " + receptor + " a " + solicitante);
                                         return null;
                                     }
                                 }
@@ -449,13 +449,13 @@ public class UsuarioDAO {
                             insertStmt.setInt(3, 1);
                             insertStmt.executeUpdate();
                         }
-                        System.out.println("Nueva solicitud enviada de " + solicitante + " a " + receptor);
+                        System.err.println("Nueva solicitud enviada de " + solicitante + " a " + receptor);
                         return 1;
                     }
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error UsuarioDAO.solicitar: " + e);
+            System.err.println("Error UsuarioDAO.solicitar: " + e);
             return null;
         }
     }
@@ -469,7 +469,7 @@ public class UsuarioDAO {
             stmt.setInt(2, receptor);
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Error UsuarioDAO.rechazaramistad: " + e);
+            System.err.println("Error UsuarioDAO.rechazaramistad: " + e);
             return false;
         }
     }
@@ -487,7 +487,7 @@ public class UsuarioDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error UsuarioDAO.getSolicitudes: " + e);
+            System.err.println("Error UsuarioDAO.getSolicitudes: " + e);
         }
         return solicitudes;
     }
@@ -511,7 +511,7 @@ public class UsuarioDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error UsuarioDAO.getSolicitudesAmigos: " + e);
+            System.err.println("Error UsuarioDAO.getSolicitudesAmigos: " + e);
         }
         return solicitudes;
     }
@@ -531,7 +531,7 @@ public class UsuarioDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error UsuarioDAO.getAmigos: " + e);
+            System.err.println("Error UsuarioDAO.getAmigos: " + e);
         }
         return amigos;
     }
@@ -547,7 +547,7 @@ public class UsuarioDAO {
             stmt.setInt(4, idborrador);
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Error UsuarioDAO.borraramigo: " + e);
+            System.err.println("Error UsuarioDAO.borraramigo: " + e);
             return false;
         }
     }
@@ -565,7 +565,7 @@ public class UsuarioDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error UsuarioDAO.existeRechazo: " + e);
+            System.err.println("Error UsuarioDAO.existeRechazo: " + e);
         }
         return false;
     }

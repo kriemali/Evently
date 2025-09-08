@@ -556,18 +556,10 @@
                     
                     // Asegurar que los valores booleanos se procesen correctamente
                     // Convertir strings 'true'/'false' a booleanos reales
-                    console.log('Valores originales:', {
-                        isOrganizador: this.user.isOrganizador,
-                        isAdmin: this.user.isAdmin
-                    });
                     
                     this.user.isOrganizador = this.user.isOrganizador === 'true' || this.user.isOrganizador === true;
                     this.user.isAdmin = this.user.isAdmin === 'true' || this.user.isAdmin === true;
                     
-                    console.log('Valores procesados:', {
-                        isOrganizador: this.user.isOrganizador,
-                        isAdmin: this.user.isAdmin
-                    });
 
                     // Cargar estadísticas desde Thymeleaf
                     const statsData = {
@@ -599,7 +591,6 @@
 
                 // Métodos para publicaciones
                 loadPublications() {
-                    console.log('Cargando publicaciones...');
                     
                     if (typeof window.publicacionesThymeleaf !== 'undefined' && window.publicacionesThymeleaf) {
                         const publicaciones = window.publicacionesThymeleaf;
@@ -644,7 +635,6 @@
                 loadFriendRequests() {
                     if (typeof window.solicitudesThymeleaf !== 'undefined' && window.solicitudesThymeleaf) {
                         this.friendRequests = window.solicitudesThymeleaf;
-                        console.log('Solicitudes cargadas:', this.friendRequests);
                     } else {
                         this.friendRequests = [];
                     }
@@ -660,7 +650,6 @@
                     if (typeof window.amigosThymeleaf !== 'undefined' && window.amigosThymeleaf) {
                         this.friends = window.amigosThymeleaf;
                         this.totalFriends = window.totalAmigosThymeleaf || 0;
-                        console.log('Amigos cargados:', this.friends);
                     } else {
                         this.friends = [];
                         this.totalFriends = 0;

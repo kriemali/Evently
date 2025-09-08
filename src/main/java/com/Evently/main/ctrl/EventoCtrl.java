@@ -99,8 +99,6 @@ public class EventoCtrl {
             
             // Obtener todas las categorías disponibles para el popup de edición
             List<Categoria> todasLasCategorias = CategoriaSrv.getAll();
-            System.out.println("DEBUG: Categorías del evento: " + categorias.size());
-            System.out.println("DEBUG: Todas las categorías disponibles: " + todasLasCategorias.size());
             
             // Obtener lista completa de participantes
             List<Usuario> participantes = EventoSrv.getParticipantesCompletos(eventoId);
@@ -123,7 +121,6 @@ public class EventoCtrl {
             Map<Integer, Usuario> autoresPublicaciones = new HashMap<>();
             if (usuarioParticipa) {
                 publicacionesEvento = PublicacionSrv.getbyEvento(eventoId);
-                System.out.println("DEBUG: Cargadas " + publicacionesEvento.size() + " publicaciones para evento " + eventoId);
                 
                 // Crear un mapa con el ID de la primera imagen de cada publicación (igual que en perfil)
                 for (Publicacion publicacion : publicacionesEvento) {
@@ -138,14 +135,12 @@ public class EventoCtrl {
                         Usuario autor = usuarioSrv.getbyId(publicacion.getAutor());
                         if (autor != null) {
                             autoresPublicaciones.put(publicacion.getAutor(), autor);
-                            System.out.println("DEBUG: Autor cargado - ID: " + autor.getId() + ", Nombre: " + autor.getFullname());
                         } else {
                             System.err.println("ERROR: No se pudo cargar el autor con ID: " + publicacion.getAutor());
                         }
                     }
                 }
             }
-            System.out.println("DEBUG: Mapa de autores tiene " + autoresPublicaciones.size() + " entradas");
             
             // Verificar si el usuario puede editar (es organizador o admin)
             boolean puedeEditar = usuarioActual.isAdmin() ||
@@ -250,7 +245,6 @@ public class EventoCtrl {
             List<Usuario> participantes = EventoSrv.getParticipantesCompletos(eventoId);
             response.put("numParticipantes", participantes.size());
             
-            System.out.println("Usuario " + usuarioId + " " + (yaParticipa ? "canceló" : "confirmó") + " participación en evento " + eventoId);
             
         } catch (Exception e) {
             System.err.println("Error gestionando participación: " + e.getMessage());
@@ -299,7 +293,6 @@ public class EventoCtrl {
             response.put("numParticipantes", participantes.size());
             response.put("success", true);
             
-            System.out.println("API: Devolviendo " + participantes.size() + " participantes para evento " + eventoId);
             
         } catch (Exception e) {
             System.err.println("Error obteniendo participantes del evento " + eventoId + ": " + e.getMessage());
@@ -444,7 +437,6 @@ public class EventoCtrl {
                             // Relacionar imagen con evento con orden específico
                             EventoSrv.addimagen(eventoId, imagenId, ordenNuevo);
                             
-                            System.out.println("Nueva imagen " + imagenId + " añadida con orden " + ordenNuevo);
                         }
                         
                     } catch (Exception e) {
@@ -460,19 +452,14 @@ public class EventoCtrl {
                     ObjectMapper mapper = new ObjectMapper();
                     List<OrdenImagen> nuevosOrdenes = mapper.readValue(ordenImagenesJson, new TypeReference<List<OrdenImagen>>(){});
                     
-                    System.out.println("Procesando reordenación de " + nuevosOrdenes.size() + " imágenes");
                     
                     // Actualizar el orden de cada imagen
                     for (OrdenImagen orden : nuevosOrdenes) {
-                        System.out.println("Reordenando imagen " + orden.getImagenId() + 
-                                         " de orden " + orden.getOrdenOriginal() + 
-                                         " a orden " + orden.getOrdenNuevo());
                         
                         boolean actualizado = EventoSrv.actualizarOrdenImagen(eventoId, orden.getImagenId(), orden.getOrdenNuevo());
                         if (actualizado) {
-                            System.out.println("✓ Imagen " + orden.getImagenId() + " reordenada exitosamente");
                         } else {
-                            System.err.println("✗ Error reordenando imagen " + orden.getImagenId());
+                            System.err.println("Error reordenando imagen " + orden.getImagenId());
                         }
                     }
                 } catch (Exception e) {
@@ -483,7 +470,6 @@ public class EventoCtrl {
             
             // Procesar categorías del evento
             if (categoriasNombres != null && !categoriasNombres.isEmpty()) {
-                System.out.println("Procesando " + categoriasNombres.size() + " categorías para el evento " + eventoId);
                 
                 // Obtener categorías actuales del evento
                 List<Categoria> categoriasActuales = CategoriaSrv.getbyEvento(eventoId);
@@ -515,15 +501,13 @@ public class EventoCtrl {
                                 if (!nombresCategoriasActuales.contains(categoria.getNombre().toLowerCase())) {
                                     boolean relacionada = EventoSrv.addCategoria(eventoId, categoria.getId());
                                     if (relacionada) {
-                                        System.out.println("✓ Categoría '" + categoria.getNombre() + "' añadida al evento " + eventoId);
                                     } else {
-                                        System.err.println("✗ Error añadiendo categoría '" + categoria.getNombre() + "' al evento " + eventoId);
+                                        System.err.println("Error añadiendo categoría '" + categoria.getNombre() + "' al evento " + eventoId);
                                     }
                                 } else {
-                                    System.out.println("ℹ Categoría '" + categoria.getNombre() + "' ya estaba en el evento");
                                 }
                             } else {
-                                System.err.println("✗ Categoría '" + nombreTrimmed + "' no encontrada en la base de datos");
+                                System.err.println("Categoría '" + nombreTrimmed + "' no encontrada en la base de datos");
                             }
                             
                         } catch (Exception e) {
@@ -546,9 +530,8 @@ public class EventoCtrl {
                     if (!sigueSeleccionada) {
                         boolean eliminada = EventoSrv.removeCategoria(eventoId, categoriaActual.getId());
                         if (eliminada) {
-                            System.out.println("✓ Categoría '" + categoriaActual.getNombre() + "' eliminada del evento " + eventoId);
                         } else {
-                            System.err.println("✗ Error eliminando categoría '" + categoriaActual.getNombre() + "' del evento " + eventoId);
+                            System.err.println("Error eliminando categoría '" + categoriaActual.getNombre() + "' del evento " + eventoId);
                         }
                     }
                 }
@@ -772,7 +755,6 @@ public class EventoCtrl {
                 response.put("success", true);
                 response.put("message", "Categoría creada exitosamente");
                 response.put("categoria", nuevaCategoria);
-                System.out.println("✓ Nueva categoría creada: " + nombreTrimmed + " (ID: " + categoriaId + ")");
             } else {
                 response.put("error", "Error creando la categoría");
                 response.put("success", false);
@@ -789,33 +771,29 @@ public class EventoCtrl {
     
     @GetMapping("/confirmarparticipacion")
     public String confirmarParticipacion(@RequestParam String token, Model model) {
-        System.out.println("🔍 DEBUG: Endpoint /confirmarparticipacion llamado con token: " + token);
         
         try {
             if (confirmacionParticipacionSrv == null) {
-                System.err.println("❌ ERROR: confirmacionParticipacionSrv es null");
+                System.err.println("ERROR: confirmacionParticipacionSrv es null");
                 model.addAttribute("success", false);
                 model.addAttribute("error", "Servicio no disponible");
                 return "confirmacion-participacion";
             }
             
-            System.out.println("✅ DEBUG: Servicio disponible, procesando confirmación...");
             Map<String, Object> resultado = confirmacionParticipacionSrv.confirmarParticipacion(token);
             
             if ((Boolean) resultado.get("success")) {
-                System.out.println("✅ DEBUG: Confirmación exitosa");
                 model.addAttribute("success", true);
                 model.addAttribute("message", resultado.get("message"));
                 model.addAttribute("eventoId", resultado.get("eventoId"));
                 model.addAttribute("eventoNombre", resultado.get("eventoNombre"));
             } else {
-                System.out.println("❌ DEBUG: Error en confirmación: " + resultado.get("error"));
                 model.addAttribute("success", false);
                 model.addAttribute("error", resultado.get("error"));
             }
             
         } catch (Exception e) {
-            System.err.println("❌ ERROR en confirmación de participación: " + e.getMessage());
+            System.err.println("ERROR en confirmación de participación: " + e.getMessage());
             e.printStackTrace();
             model.addAttribute("success", false);
             model.addAttribute("error", "Error interno del servidor: " + e.getMessage());

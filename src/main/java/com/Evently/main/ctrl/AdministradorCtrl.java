@@ -62,27 +62,22 @@ public class AdministradorCtrl {
         
         // Obtener todos los usuarios
         List<Usuario> todosUsuarios = obtenerTodosUsuarios();
-        System.out.println("DEBUG - Usuarios obtenidos: " + todosUsuarios.size());
         model.addAttribute("usuarios", todosUsuarios);
         
         // Obtener todos los eventos
         List<Evento> todosEventos = obtenerTodosEventos();
-        System.out.println("DEBUG - Eventos obtenidos: " + todosEventos.size());
         model.addAttribute("eventos", todosEventos);
         
         // Obtener todas las publicaciones
         List<Publicacion> todasPublicaciones = obtenerTodasPublicaciones();
-        System.out.println("DEBUG - Publicaciones obtenidas: " + todasPublicaciones.size());
         model.addAttribute("publicaciones", todasPublicaciones);
         
         // Obtener todos los comentarios
         List<Comentario> todosComentarios = obtenerTodosComentarios();
-        System.out.println("DEBUG - Comentarios obtenidos: " + todosComentarios.size());
         model.addAttribute("comentarios", todosComentarios);
         
         // Obtener todas las categorías
         List<Categoria> todasCategorias = obtenerTodasCategorias();
-        System.out.println("DEBUG - Categorías obtenidas: " + todasCategorias.size());
         model.addAttribute("categorias", todasCategorias);
         
         // Crear mapas para información adicional
@@ -166,19 +161,16 @@ public class AdministradorCtrl {
     
     private List<Publicacion> obtenerTodasPublicaciones() {
         List<Publicacion> publicaciones = PublicacionSrv.getAll();
-        System.out.println("DEBUG - PublicacionSrv.getAll() devolvió: " + publicaciones.size() + " publicaciones");
         return publicaciones;
     }
     
     private List<Comentario> obtenerTodosComentarios() {
         List<Comentario> comentarios = ComentarioSrv.getAll();
-        System.out.println("DEBUG - ComentarioSrv.getAll() devolvió: " + comentarios.size() + " comentarios");
         return comentarios;
     }
     
     private List<Categoria> obtenerTodasCategorias() {
         List<Categoria> categorias = CategoriaSrv.getAll();
-        System.out.println("DEBUG - CategoriaSrv.getAll() devolvió: " + categorias.size() + " categorías");
         return categorias;
     }
     

@@ -436,7 +436,6 @@
             categorias: /*[[${categorias}]]*/ [],
             todasLasCategorias: /*[[${todasLasCategorias}]]*/ []
         };
-        console.log('Datos del servidor:', window.eventoData);
         /*]]>*/
     </script>
     
@@ -822,14 +821,11 @@
             const categoriasEvento = window.eventoData.categorias || [];
             const todasCategorias = window.eventoData.todasLasCategorias || [];
             
-            console.log('Categorías del evento:', categoriasEvento);
-            console.log('Todas las categorías:', todasCategorias);
             
             // Inicializar variables globales
             todasLasCategorias = todasCategorias;
             categoriasSeleccionadas = [...categoriasEvento];
             
-            console.log('Categorías inicializadas - Todas:', todasLasCategorias.length, 'Seleccionadas:', categoriasSeleccionadas.length);
             
             // Mostrar categorías seleccionadas
             mostrarCategoriasSeleccionadas();

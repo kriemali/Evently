@@ -32,7 +32,6 @@ public class LoginCtrl {
             return "redirect:/feed";
         } else {
             logger.warn("Intento de login fallido para usuario: {}", username);
-            // Redirigir a la página de error con información específica
             model.addAttribute("status", "401");
             model.addAttribute("error", "Credenciales inválidas");
             model.addAttribute("path", "/login");

@@ -38,7 +38,7 @@ public class EventoDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error EventoDAO.insert: " + e);
+            System.err.println("Error EventoDAO.insert: " + e);
         }
         return idcreado;
     }
@@ -64,7 +64,7 @@ public class EventoDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error EventoDAO.getById: " + e);
+            System.err.println("Error EventoDAO.getById: " + e);
         }
         return evento;
     }
@@ -97,7 +97,7 @@ public class EventoDAO {
 
             return stmt.executeUpdate() > 0; // Retorna `true` si la actualización fue exitosa
         } catch (SQLException e) {
-            System.out.println("Error EventoDAO: " + e);
+            System.err.println("Error EventoDAO: " + e);
             return false;
         }
     }
@@ -133,7 +133,7 @@ public class EventoDAO {
                 return affectedRows > 0;
             }
         } catch (SQLException e) {
-            System.out.println("Error EventoDAO.delete: " + e);
+            System.err.println("Error EventoDAO.delete: " + e);
             return false;
         }
     }
@@ -147,7 +147,7 @@ public class EventoDAO {
             stmt.setInt(2, categoriaId);
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Error EventoDAO.addCategoria: " + e);
+            System.err.println("Error EventoDAO.addCategoria: " + e);
             return false;
         }
     }
@@ -161,7 +161,7 @@ public class EventoDAO {
             stmt.setInt(2, categoriaId);
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Error EventoDAO.deleteCategoria: " + e);
+            System.err.println("Error EventoDAO.deleteCategoria: " + e);
             return false;
         }
     }
@@ -182,7 +182,7 @@ public class EventoDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error EventoDAO.getCategorias: " + e);
+            System.err.println("Error EventoDAO.getCategorias: " + e);
         }
         return categorias;
     }
@@ -212,7 +212,7 @@ public class EventoDAO {
                 return stmt.executeUpdate() > 0;
             }
         } catch (SQLException e) {
-            System.out.println("Error EventoDAO.addImagen: " + e);
+            System.err.println("Error EventoDAO.addImagen: " + e);
             return false;
         }
     }
@@ -255,7 +255,7 @@ public class EventoDAO {
             
             return true;
         } catch (SQLException e) {
-            System.out.println("Error EventoDAO.deleteImagen: " + e);
+            System.err.println("Error EventoDAO.deleteImagen: " + e);
             return false;
         }
     }
@@ -272,7 +272,7 @@ public class EventoDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error EventoDAO.getNextOrden: " + e);
+            System.err.println("Error EventoDAO.getNextOrden: " + e);
         }
         return 1; // Valor por defecto si hay error
     }
@@ -293,7 +293,7 @@ public class EventoDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error EventoDAO.getImagenes: " + e);
+            System.err.println("Error EventoDAO.getImagenes: " + e);
         }
         return imagenes;
     }
@@ -309,7 +309,7 @@ public class EventoDAO {
             
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Error EventoDAO.actualizarOrdenImagen: " + e);
+            System.err.println("Error EventoDAO.actualizarOrdenImagen: " + e);
             return false;
         }
     }
@@ -327,7 +327,7 @@ public class EventoDAO {
 
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Error EventoDAO.addParticipante: " + e);
+            System.err.println("Error EventoDAO.addParticipante: " + e);
             return false;
         }
     }
@@ -341,7 +341,7 @@ public class EventoDAO {
             stmt.setInt(2, imagenId);
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Error EventoDAO.deleteParticipante: " + e);
+            System.err.println("Error EventoDAO.deleteParticipante: " + e);
             return false;
         }
     }
@@ -363,7 +363,7 @@ public class EventoDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error EventoDAO.getParticipantes: " + e);
+            System.err.println("Error EventoDAO.getParticipantes: " + e);
         }
         return participantes;
     }
@@ -386,7 +386,7 @@ public class EventoDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error EventoDAO.buscador: " + e);
+            System.err.println("Error EventoDAO.buscador: " + e);
         }
         return ids;
     }
@@ -405,7 +405,7 @@ public class EventoDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error EventoDAO.getEventosByOrganizador: " + e);
+            System.err.println("Error EventoDAO.getEventosByOrganizador: " + e);
         }
         return ids;
     }
@@ -423,7 +423,7 @@ public class EventoDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error EventoDAO.getFeedEventos: " + e);
+            System.err.println("Error EventoDAO.getFeedEventos: " + e);
         }
         return ids;
     }
@@ -441,7 +441,7 @@ public class EventoDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error EventoDAO.isUserParticipant: " + e);
+            System.err.println("Error EventoDAO.isUserParticipant: " + e);
         }
         return false;
     }
@@ -459,7 +459,7 @@ public class EventoDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error EventoDAO.isUserPendingParticipant: " + e);
+            System.err.println("Error EventoDAO.isUserPendingParticipant: " + e);
         }
         return false;
     }
@@ -474,7 +474,7 @@ public class EventoDAO {
             
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Error EventoDAO.confirmarParticipacion: " + e);
+            System.err.println("Error EventoDAO.confirmarParticipacion: " + e);
         }
         return false;
     }
@@ -487,7 +487,7 @@ public class EventoDAO {
             stmt.setInt(1, eventoId);
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Error EventoDAO.incrementarVisualizaciones: " + e);
+            System.err.println("Error EventoDAO.incrementarVisualizaciones: " + e);
             return false;
         }
     }
@@ -517,7 +517,7 @@ public class EventoDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error EventoDAO.getParticipantesCompletos: " + e);
+            System.err.println("Error EventoDAO.getParticipantesCompletos: " + e);
         }
         return participantes;
     }
@@ -552,7 +552,7 @@ public class EventoDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error EventoDAO.getEventosParaPublicar: " + e);
+            System.err.println("Error EventoDAO.getEventosParaPublicar: " + e);
         }
         return eventos;
     }

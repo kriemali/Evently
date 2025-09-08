@@ -30,7 +30,7 @@ public class ComentarioDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error: ComentarioDAO: " + e);
+            System.err.println("Error: ComentarioDAO: " + e);
         }
         return (idcreado);
     }
@@ -54,7 +54,7 @@ public class ComentarioDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error ComentarioDAO:" + e);
+            System.err.println("Error ComentarioDAO:" + e);
         }
         return comentario;
     }
@@ -76,7 +76,7 @@ public class ComentarioDAO {
                 return affectedRows > 0;
             }
         } catch (SQLException e) {
-            System.out.println("Error ComentarioDAO.deletebyId: " + e);
+            System.err.println("Error ComentarioDAO.deletebyId: " + e);
             return false;
         }
     }
@@ -108,7 +108,7 @@ public class ComentarioDAO {
 
             return stmt.executeUpdate() > 0; // Retorna `true` si la actualización fue exitosa
         } catch (SQLException e) {
-            System.out.println("Error ComentarioDAO: " + e);
+            System.err.println("Error ComentarioDAO: " + e);
             return false;
         }
     }
@@ -127,7 +127,7 @@ public class ComentarioDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error ComentarioDAO: " + e);
+            System.err.println("Error ComentarioDAO: " + e);
         }
 
         return comentariosList;
@@ -147,7 +147,7 @@ public class ComentarioDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error ComentarioDAO: " + e);
+            System.err.println("Error ComentarioDAO: " + e);
         }
 
         return comentariosList;
@@ -169,7 +169,7 @@ public class ComentarioDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error ComentarioDAO: " + e);
+            System.err.println("Error ComentarioDAO: " + e);
         }
         return likeado;
     }
@@ -181,7 +181,7 @@ public class ComentarioDAO {
             stmt.setInt(2, idusuario);
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Error ComentarioDAO: " + e);
+            System.err.println("Error ComentarioDAO: " + e);
             return false;
         }
     }
@@ -193,7 +193,7 @@ public class ComentarioDAO {
             stmt.setInt(2, idusuario);
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Error ComentarioDAO: " + e);
+            System.err.println("Error ComentarioDAO: " + e);
             return false;
         }
     }
@@ -214,7 +214,7 @@ public class ComentarioDAO {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error ComentarioDAO.getLikesByComentario: " + e);
+            System.err.println("Error ComentarioDAO.getLikesByComentario: " + e);
         }
         return likesList;
     }
@@ -225,7 +225,7 @@ public class ComentarioDAO {
         try (Connection conn = Connect.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
-            System.out.println("DEBUG - Ejecutando consulta: " + sql);
+            System.err.println("DEBUG - Ejecutando consulta: " + sql);
             try (ResultSet rs = stmt.executeQuery()) {
                 int count = 0;
                 while (rs.next()) {
@@ -238,10 +238,10 @@ public class ComentarioDAO {
                         rs.getTimestamp("f_creacion")
                     ));
                 }
-                System.out.println("DEBUG - ComentarioDAO.getAll() encontró " + count + " registros");
+                System.err.println("DEBUG - ComentarioDAO.getAll() encontró " + count + " registros");
             }
         } catch (SQLException e) {
-            System.out.println("Error ComentarioDAO.getAll: " + e);
+            System.err.println("Error ComentarioDAO.getAll: " + e);
             e.printStackTrace();
         }
         return comentarios;
