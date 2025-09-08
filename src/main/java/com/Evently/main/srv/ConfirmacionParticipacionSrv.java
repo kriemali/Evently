@@ -77,7 +77,7 @@ public class ConfirmacionParticipacionSrv {
             confirmacionesTemporales.put(token, new ConfirmacionData(eventoId, usuarioId, usuario.getCorreo()));
 
             // Crear URL de confirmación
-            String confirmacionUrl = "https://evently.onrender.com/confirmarparticipacion?token=" + token;
+            String confirmacionUrl = "https://evently-6wi8.onrender.com/confirmarparticipacion?token=" + token;
 
             // Enviar email de confirmación
             emailSrv.enviarConfirmacionParticipacion(
@@ -203,7 +203,7 @@ public class ConfirmacionParticipacionSrv {
             }
 
             // Crear URL de confirmación con el token existente
-            String confirmacionUrl = "https://evently.onrender.com/confirmarparticipacion?token=" + tokenExistente;
+            String confirmacionUrl = "https://evently-6wi8.onrender.com/confirmarparticipacion?token=" + tokenExistente;
 
             // Reenviar email de confirmación
             emailSrv.enviarConfirmacionParticipacion(
