@@ -20,6 +20,21 @@ spring:
       max-request-size: 50MB
       file-size-threshold: 2KB
 
+  # Configuración de correo Gmail
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: evently.uah@gmail.com
+    password: lynd vznu bjmq maqk
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          ssl:
+            trust: smtp.gmail.com
+
 server:
   port: ${PORT:8080}
   tomcat:
@@ -32,3 +47,5 @@ server:
 logging:
   level:
     org.hibernate.SQL: DEBUG
+    io.netty.util.internal.PlatformDependent0: ERROR
+    sun.misc.Unsafe: ERROR

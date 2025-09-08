@@ -21,7 +21,7 @@ public class WebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(sessionInterceptor)
                 .addPathPatterns("/**") // Interceptar todas las rutas
-                .excludePathPatterns("/", "/login", "/register", "/static/**", "/css/**", "/js/**", "/images/**"); // Excluir páginas públicas
+                .excludePathPatterns("/", "/login", "/register", "/recuperacion", "/static/**", "/css/**", "/js/**", "/images/**"); // Excluir páginas públicas
     }
 
     @Bean

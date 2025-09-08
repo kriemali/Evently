@@ -53,7 +53,7 @@
         <!-- Header del contenido principal -->
         <div class="content-header">
             <h2 class="content-title">Feed de Evently</h2>
-            <div class="content-actions">
+            <div class="content-actions" th:if="${usuarioActual != null and usuarioActual.organizador}">
                 <a href="/crearevento" class="btn btn-primary">
                     <i class="fas fa-plus"></i>
                     Crear Evento
@@ -167,12 +167,30 @@
                                     onclick="toggleParticipacion(this)">
                                 ✓ Participando
                             </button>
-                            <button th:unless="${participacionEventos[evento.id]}" 
+                            <button th:if="${participacionPendienteEventos[evento.id] and !participacionEventos[evento.id]}" 
+                                    class="btn btn-warning btn-sm btn-participar" 
+                                    th:attr="data-evento-id=${evento.id}"
+                                    disabled>
+                                ⏳ Pendiente de Confirmación
+                            </button>
+                            <button th:if="${!participacionEventos[evento.id] and !participacionPendienteEventos[evento.id]}" 
                                     class="btn btn-primary btn-sm btn-participar" 
                                     th:attr="data-evento-id=${evento.id}"
                                     onclick="toggleParticipacion(this)">
                                 Participar
                             </button>
+                        </div>
+                        <!-- Mensaje informativo para participación pendiente -->
+                        <div th:if="${participacionPendienteEventos[evento.id] and !participacionEventos[evento.id]}" 
+                             class="participation-pending-message">
+                            <p><i class="fas fa-envelope"></i> Por favor, sigue las instrucciones enviadas a tu correo para confirmar tu participación.</p>
+                            <div class="resend-actions">
+                                <button class="btn btn-outline btn-sm" 
+                                        th:attr="data-evento-id=${evento.id}"
+                                        onclick="reenviarConfirmacionFeed(this)">
+                                    <i class="fas fa-paper-plane"></i> Reenviar Email
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -181,8 +199,9 @@
             <div th:if="${eventos == null or eventos.isEmpty()}" class="no-events">
                 <div class="no-events-icon">🎉</div>
                 <h3>No hay eventos disponibles</h3>
-                <p>¡Sé el primero en crear un evento!</p>
-                <a href="/crearevento" class="btn btn-primary btn-lg">+ Crear Primer Evento</a>
+                <p th:if="${usuarioActual != null and usuarioActual.organizador}">¡Sé el primero en crear un evento!</p>
+                <p th:unless="${usuarioActual != null and usuarioActual.organizador}">No hay eventos disponibles en este momento.</p>
+                <a th:if="${usuarioActual != null and usuarioActual.organizador}" href="/crearevento" class="btn btn-primary btn-lg">+ Crear Primer Evento</a>
             </div>
         </div>
 
@@ -397,9 +416,43 @@
                     if (data.participa) {
                         button.textContent = '✓ Participando';
                         button.className = 'btn btn-secondary btn-sm btn-participar';
+                        button.disabled = false;
+                        button.onclick = function() { toggleParticipacion(this); };
+                    } else if (data.pendiente) {
+                        // Estado pendiente de confirmación
+                        button.textContent = '⏳ Pendiente de Confirmación';
+                        button.className = 'btn btn-warning btn-sm btn-participar';
+                        button.disabled = true;
+                        button.onclick = null;
+                        
+                        // Añadir mensaje informativo si no existe
+                        let messageDiv = button.parentElement.nextElementSibling;
+                        if (!messageDiv || !messageDiv.classList.contains('participation-pending-message')) {
+                            messageDiv = document.createElement('div');
+                            messageDiv.className = 'participation-pending-message';
+                            messageDiv.innerHTML = `
+                                <p><i class="fas fa-envelope"></i> Por favor, sigue las instrucciones enviadas a tu correo para confirmar tu participación.</p>
+                                <div class="resend-actions">
+                                    <button class="btn btn-outline btn-sm" 
+                                            data-evento-id="${eventoId}"
+                                            onclick="reenviarConfirmacionFeed(this)">
+                                        <i class="fas fa-paper-plane"></i> Reenviar Email
+                                    </button>
+                                </div>
+                            `;
+                            button.parentElement.parentElement.appendChild(messageDiv);
+                        }
                     } else {
                         button.textContent = 'Participar';
                         button.className = 'btn btn-primary btn-sm btn-participar';
+                        button.disabled = false;
+                        button.onclick = function() { toggleParticipacion(this); };
+                        
+                        // Remover mensaje informativo si existe
+                        let messageDiv = button.parentElement.nextElementSibling;
+                        if (messageDiv && messageDiv.classList.contains('participation-pending-message')) {
+                            messageDiv.remove();
+                        }
                     }
                     
                     // Mostrar mensaje de éxito temporal
@@ -408,6 +461,8 @@
                     // Restaurar estado original en caso de error
                     button.textContent = originalText;
                     button.className = originalClass;
+                    button.disabled = false;
+                    button.onclick = function() { toggleParticipacion(this); };
                     showMessage(data.error || 'Error al procesar la solicitud', 'error');
                 }
             })
@@ -416,12 +471,49 @@
                 // Restaurar estado original
                 button.textContent = originalText;
                 button.className = originalClass;
+                button.disabled = false;
+                button.onclick = function() { toggleParticipacion(this); };
+                showMessage('Error de conexión', 'error');
+            })
+            .finally(() => {
+                // Solo re-habilitar si no está en estado pendiente
+                if (!button.disabled || button.className.includes('btn-warning')) {
+                    button.classList.remove('loading');
+                }
+            });
+        }
+        
+        // Función para reenviar confirmación desde el feed
+        function reenviarConfirmacionFeed(button) {
+            const eventoId = button.getAttribute('data-evento-id');
+            const originalText = button.innerHTML;
+            
+            // Deshabilitar botón y mostrar estado de carga
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Reenviando...';
+            
+            fetch(`/evento/${eventoId}/reenviar-confirmacion`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                } else {
+                    showMessage(data.error || 'Error reenviando la confirmación', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
                 showMessage('Error de conexión', 'error');
             })
             .finally(() => {
                 // Re-habilitar botón
                 button.disabled = false;
-                button.classList.remove('loading');
+                button.innerHTML = originalText;
             });
         }
         
@@ -1280,6 +1372,51 @@
             .comment-date {
                 font-size: 0.7rem;
             }
+        }
+
+        /* Estilos para participación pendiente */
+        .btn-warning {
+            background: #ff9800;
+            color: white;
+            border: 1px solid #ff9800;
+        }
+
+        .btn-warning:hover {
+            background: #f57c00;
+            border-color: #f57c00;
+        }
+
+        .participation-pending-message {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            padding: 10px;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .participation-pending-message p {
+            margin: 0;
+            color: #856404;
+            font-size: 0.9rem;
+        }
+
+        .participation-pending-message i {
+            margin-right: 5px;
+        }
+
+        .resend-actions {
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        .resend-actions .btn {
+            font-size: 0.8rem;
+            padding: 6px 12px;
+        }
+
+        .resend-actions .btn i {
+            margin-right: 4px;
         }
     </style>
 </body>

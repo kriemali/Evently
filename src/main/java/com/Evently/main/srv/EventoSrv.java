@@ -35,8 +35,8 @@ public class EventoSrv {
         return modificado;
     }
 
-    public static boolean participar(Integer idevento, Integer idusuario, Integer rol){
-        boolean participa = EventoDAO.addParticipante(idevento,idusuario,rol);
+    public static boolean participar(Integer idevento, Integer idusuario, Integer rol, boolean confirmado){
+        boolean participa = EventoDAO.addParticipante(idevento,idusuario,rol,confirmado);
         return participa;
     }
 
@@ -114,6 +114,10 @@ public class EventoSrv {
         return EventoDAO.isUserParticipant(eventoId, usuarioId);
     }
 
+    public static boolean isUserPendingParticipant(Integer eventoId, Integer usuarioId) {
+        return EventoDAO.isUserPendingParticipant(eventoId, usuarioId);
+    }
+
     public static boolean delete(Integer id){
         //se borran primero todas las publicaciones (y sus relaciones) con el evento
         List<Publicacion> listapublicaciones = PublicacionSrv.getbyEvento(id);
@@ -140,4 +144,7 @@ public class EventoSrv {
         return EventoDAO.actualizarOrdenImagen(eventoId, imagenId, nuevoOrden);
     }
 
+    public static boolean confirmarParticipacion(Integer eventoId, Integer usuarioId){
+        return EventoDAO.confirmarParticipacion(eventoId, usuarioId);
+    }
 }

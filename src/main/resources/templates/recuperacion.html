@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar Contraseña - Evently</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="logo-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <h1 class="logo-text">EVENTLY</h1>
+                <h2>Recuperar Contraseña</h2>
+                <p>Ingresa tu email para recuperar tu contraseña</p>
+            </div>
+            
+            <!-- Mensajes de estado -->
+            <div id="messageContainer" class="message-container" style="display: none;">
+                <div id="messageDiv" class="message"></div>
+            </div>
+            
+            <!-- Paso 1: Solicitar recuperación -->
+            <div id="step1" class="recovery-step">
+                <form id="solicitarForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="email" class="form-label">
+                            <i class="fas fa-envelope"></i>
+                            Email
+                        </label>
+                        <input type="email" id="email" name="email" class="form-input" 
+                               placeholder="tu@email.com" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-full" id="solicitarBtn">
+                        <i class="fas fa-paper-plane"></i>
+                        Enviar Código de Recuperación
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Paso 2: Verificar PIN -->
+            <div id="step2" class="recovery-step" style="display: none;">
+                <h3>Verificación</h3>
+                <p>Ingresa el código de 6 dígitos que enviamos a tu correo</p>
+                
+                <form id="verificarForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="pin" class="form-label">
+                            <i class="fas fa-key"></i>
+                            Código de Verificación
+                        </label>
+                        <input type="text" id="pin" name="pin" class="form-input pin-input" 
+                               placeholder="123456" maxlength="6" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-full" id="verificarBtn">
+                        <i class="fas fa-check"></i>
+                        Verificar Código
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Paso 3: Cambiar contraseña -->
+            <div id="step3" class="recovery-step" style="display: none;">
+                <h3>Nueva Contraseña</h3>
+                <p>Ingresa tu nueva contraseña</p>
+                
+                <form id="cambiarForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="nuevaContrasena" class="form-label">
+                            <i class="fas fa-lock"></i>
+                            Nueva Contraseña
+                        </label>
+                        <input type="password" id="nuevaContrasena" name="nuevaContrasena" 
+                               class="form-input" placeholder="Nueva contraseña" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confirmarContrasena" class="form-label">
+                            <i class="fas fa-lock"></i>
+                            Confirmar Contraseña
+                        </label>
+                        <input type="password" id="confirmarContrasena" name="confirmarContrasena" 
+                               class="form-input" placeholder="Confirmar contraseña" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-full" id="cambiarBtn">
+                        <i class="fas fa-save"></i>
+                        Cambiar Contraseña
+                    </button>
+                </form>
+            </div>
+            
+            <div class="auth-footer">
+                <a href="/" class="auth-link">
+                    <i class="fas fa-arrow-left"></i>
+                    Volver al Inicio
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let emailActual = '';
+        let pinActual = '';
+        
+        // Paso 1: Solicitar recuperación
+        document.getElementById('solicitarForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const btn = document.getElementById('solicitarBtn');
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
+            
+            try {
+                const response = await fetch('/recuperacion/solicitar', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `email=${encodeURIComponent(email)}`
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    emailActual = email;
+                    mostrarPaso(2);
+                    showMessage(data.message, 'success');
+                } else {
+                    showMessage(data.error, 'error');
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('Error de conexión', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-paper-plane"></i> Enviar Código de Recuperación';
+            }
+        });
+        
+        // Paso 2: Verificar PIN
+        document.getElementById('verificarForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const pin = document.getElementById('pin').value;
+            const btn = document.getElementById('verificarBtn');
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verificando...';
+            
+            try {
+                const response = await fetch('/recuperacion/verificar', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `email=${encodeURIComponent(emailActual)}&pin=${encodeURIComponent(pin)}`
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    pinActual = pin;
+                    mostrarPaso(3);
+                    showMessage(data.message, 'success');
+                } else {
+                    showMessage(data.error, 'error');
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('Error de conexión', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-check"></i> Verificar Código';
+            }
+        });
+        
+        // Paso 3: Cambiar contraseña
+        document.getElementById('cambiarForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const nuevaContrasena = document.getElementById('nuevaContrasena').value;
+            const confirmarContrasena = document.getElementById('confirmarContrasena').value;
+            const btn = document.getElementById('cambiarBtn');
+            
+            if (nuevaContrasena !== confirmarContrasena) {
+                showMessage('Las contraseñas no coinciden', 'error');
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Cambiando...';
+            
+            try {
+                const response = await fetch('/recuperacion/cambiar', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `email=${encodeURIComponent(emailActual)}&pin=${encodeURIComponent(pinActual)}&nuevaContrasena=${encodeURIComponent(nuevaContrasena)}`
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 2000);
+                } else {
+                    showMessage(data.error, 'error');
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('Error de conexión', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-save"></i> Cambiar Contraseña';
+            }
+        });
+        
+        function mostrarPaso(paso) {
+            document.getElementById('step1').style.display = paso === 1 ? 'block' : 'none';
+            document.getElementById('step2').style.display = paso === 2 ? 'block' : 'none';
+            document.getElementById('step3').style.display = paso === 3 ? 'block' : 'none';
+        }
+        
+        function showMessage(message, type) {
+            const messageContainer = document.getElementById('messageContainer');
+            const messageDiv = document.getElementById('messageDiv');
+            
+            messageDiv.textContent = message;
+            messageDiv.className = `message ${type === 'success' ? 'message-success' : 'message-error'}`;
+            messageContainer.style.display = 'block';
+            
+            setTimeout(() => {
+                messageContainer.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+    
+    <style>
+        .recovery-step {
+            margin-bottom: 20px;
+        }
+        
+        .recovery-step h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .recovery-step p {
+            color: var(--light-gray);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .pin-input {
+            text-align: center;
+            font-size: 1.5rem;
+            letter-spacing: 5px;
+        }
+        
+        .message-container {
+            margin-bottom: 20px;
+        }
+        
+        .message {
+            padding: 12px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .message-success {
+            background: var(--primary-color);
+            color: var(--black);
+            border: 1px solid var(--primary-color);
+        }
+        
+        .message-error {
+            background: var(--error-color);
+            color: var(--white);
+            border: 1px solid var(--error-color);
+        }
+    </style>
+</body>
+</html>
+

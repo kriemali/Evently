@@ -260,7 +260,7 @@ public class CrearEventoCtrl {
             
             // Añadir automáticamente al organizador como participante
             try {
-                EventoSrv.participar(eventoId, organizadorId, 1); // rol 1 = organizador participante
+                EventoSrv.participar(eventoId, organizadorId, 1, true); // rol 1 = organizador participante
             } catch (Exception e) {
                 // No es crítico, el evento ya se creó correctamente
             }

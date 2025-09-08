@@ -569,6 +569,35 @@ public class UsuarioDAO {
         }
         return false;
     }
+    
+    public static Usuario getByEmail(String email) {
+        Usuario usuario = null;
+        String sql = "SELECT id,username,password,fullname,correo,foto_id,organizador,admin FROM Usuario WHERE correo=?";
+        
+        try (Connection conn = Connect.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setString(1, email);
+            
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    usuario = new Usuario();
+                    usuario.setId(rs.getInt("id"));
+                    usuario.setUsername(rs.getString("username"));
+                    usuario.setPassword(rs.getBytes("password"));
+                    usuario.setFullname(rs.getString("fullname"));
+                    usuario.setCorreo(rs.getString("correo"));
+                    usuario.setFotoId(rs.getInt("foto_id"));
+                    usuario.setOrganizador(rs.getBoolean("organizador"));
+                    usuario.setAdmin(rs.getBoolean("admin"));
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Error obteniendo usuario por email: " + e.getMessage());
+        }
+        
+        return usuario;
+    }
 
 }
 

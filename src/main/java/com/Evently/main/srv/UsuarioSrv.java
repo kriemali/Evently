@@ -268,5 +268,10 @@ public class UsuarioSrv {
         //Finalmente borramos todos los datos relacionados restantes al usuario
         return UsuarioDAO.deletebyId(id);
     }
+    
+    public Usuario getByEmail(String email) {
+        return UsuarioDAO.getByEmail(email);
+    }
+    
     //todo borrar, lista de amigos
 }

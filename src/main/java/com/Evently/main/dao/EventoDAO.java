@@ -314,14 +314,16 @@ public class EventoDAO {
         }
     }
 
-    public static boolean addParticipante(Integer eventoId, Integer usuarioId, Integer rol){
-        String sql = "INSERT INTO EVENTO_PARTICIPANTE(evento_id,usuario_id,rol) VALUES (?,?,?)";
+    public static boolean addParticipante(Integer eventoId, Integer usuarioId, Integer rol, boolean confirmado){
+        String sql = "INSERT INTO EVENTO_PARTICIPANTE(evento_id,usuario_id,rol,confirmado) VALUES (?,?,?,?)";
         try (Connection conn = Connect.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setInt(1, eventoId);
             stmt.setInt(2, usuarioId);
             stmt.setInt(3, rol);
+            stmt.setBoolean(4, confirmado);
+
 
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -346,7 +348,7 @@ public class EventoDAO {
 
     public static List<EventoParticipante> getParticipantes(Integer evento_id){
         List<EventoParticipante> participantes = new ArrayList<>();
-        String sql = "SELECT evento_id, usuario_id, rol FROM EVENTO_PARTICIPANTE WHERE evento_id = ?";
+        String sql = "SELECT evento_id, usuario_id, rol,confirmado FROM EVENTO_PARTICIPANTE WHERE evento_id = ?";
         try (Connection conn = Connect.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, evento_id);
@@ -355,7 +357,8 @@ public class EventoDAO {
                     participantes.add(new EventoParticipante(
                         rs.getInt("evento_id"),
                         rs.getInt("usuario_id"),
-                        rs.getInt("rol")
+                        rs.getInt("rol"),
+                        rs.getBoolean("confirmado")
                     ));
                 }
             }
@@ -426,7 +429,7 @@ public class EventoDAO {
     }
 
     public static boolean isUserParticipant(Integer eventoId, Integer usuarioId) {
-        String sql = "SELECT COUNT(*) FROM EVENTO_PARTICIPANTE WHERE evento_id = ? AND usuario_id = ?";
+        String sql = "SELECT COUNT(*) FROM EVENTO_PARTICIPANTE WHERE evento_id = ? AND usuario_id = ? AND confirmado = true";
         try (Connection conn = Connect.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
@@ -439,6 +442,39 @@ public class EventoDAO {
             }
         } catch (SQLException e) {
             System.out.println("Error EventoDAO.isUserParticipant: " + e);
+        }
+        return false;
+    }
+
+    public static boolean isUserPendingParticipant(Integer eventoId, Integer usuarioId) {
+        String sql = "SELECT COUNT(*) FROM EVENTO_PARTICIPANTE WHERE evento_id = ? AND usuario_id = ? AND confirmado = false";
+        try (Connection conn = Connect.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setInt(1, eventoId);
+            stmt.setInt(2, usuarioId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error EventoDAO.isUserPendingParticipant: " + e);
+        }
+        return false;
+    }
+
+    public static boolean confirmarParticipacion(Integer eventoId, Integer usuarioId){
+        String sql = "UPDATE EVENTO_PARTICIPANTE SET confirmado = true WHERE evento_id = ? AND usuario_id = ?";
+        try (Connection conn = Connect.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, eventoId);
+            stmt.setInt(2, usuarioId);
+            
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.out.println("Error EventoDAO.confirmarParticipacion: " + e);
         }
         return false;
     }
@@ -461,7 +497,7 @@ public class EventoDAO {
         String sql = "SELECT u.id, u.username, u.fullname, u.correo, u.foto_id, u.organizador, u.admin " +
                      "FROM USUARIO u " +
                      "INNER JOIN EVENTO_PARTICIPANTE ep ON u.id = ep.usuario_id " +
-                     "WHERE ep.evento_id = ? " +
+                     "WHERE ep.evento_id = ? AND ep.confirmado = true " +
                      "ORDER BY u.username ASC";
         try (Connection conn = Connect.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -491,7 +527,7 @@ public class EventoDAO {
         String sql = "SELECT e.id, e.nombre, e.organizador, e.fecha, e.descripcion, e.precio, e.visualizaciones " +
                      "FROM EVENTO e " +
                      "INNER JOIN EVENTO_PARTICIPANTE ep ON e.id = ep.evento_id " +
-                     "WHERE ep.usuario_id = ? " +
+                     "WHERE ep.usuario_id = ? AND ep.confirmado = true" +
                      "AND e.fecha < NOW() " +
                      "AND NOT EXISTS (SELECT 1 FROM PUBLICACION p WHERE p.autor = ? AND p.evento = e.id) " +
                      "ORDER BY e.fecha DESC";

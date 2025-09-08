@@ -19,6 +19,7 @@ public class SessionInterceptor implements HandlerInterceptor {
         if (requestURI.equals("/") || 
             requestURI.equals("/login") || 
             requestURI.equals("/register") ||
+            requestURI.startsWith("/recuperacion") ||
             requestURI.startsWith("/static/") ||
             requestURI.startsWith("/css/") ||
             requestURI.startsWith("/js/") ||

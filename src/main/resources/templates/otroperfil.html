@@ -51,7 +51,7 @@
             <h2 class="content-title">
                 <i class="fas fa-user"></i>
                 Perfil de Usuario
-                <span v-if="usuarioActual && usuarioActual.admin" class="admin-badge">👑 Vista Admin</span>
+                <span th:if="${usuarioActual != null and usuarioActual.admin}" class="admin-badge">👑 Vista Admin</span>
             </h2>
         </div>
 
@@ -83,7 +83,7 @@
                     <div class="user-actions">
                         <!-- Botón de editar para administradores -->
                         <button 
-                            v-if="usuarioActual && usuarioActual.admin"
+                            th:if="${usuarioActual != null and usuarioActual.admin}"
                             class="btn-edit-profile" 
                             @click="editarPerfil" 
                             title="Editar perfil (Admin)">
@@ -143,7 +143,10 @@
                 <!-- Grid de publicaciones 3x3 - Visible para amigos o administradores -->
                 <div v-if="estadoAmistad === 'amigos' || (usuarioActual && usuarioActual.admin)" class="publications-section">
                     <div v-if="publications.length > 0">
-                        <h3 class="section-title">Publicaciones</h3>
+                        <h3 class="section-title">
+                            Publicaciones
+                            <span v-if="usuarioActual && usuarioActual.admin" class="admin-label">(Vista Admin)</span>
+                        </h3>
                         <div class="publications-grid">
                             <div v-for="publication in publications" :key="publication.id" 
                                  class="publication-item"
@@ -160,8 +163,7 @@
                             </div>
                         </div>
                     </div>
-
-                    <!-- Mensaje si no hay publicaciones (solo para amigos) -->
+                    <!-- Mensaje si no hay publicaciones -->
                     <div v-if="publications.length === 0" class="no-publications">
                         <div class="no-publications-icon">📷</div>
                         <p>Este usuario no ha publicado nada aún</p>
@@ -169,7 +171,7 @@
                 </div>
 
                 <!-- Mensaje para usuarios que no son amigos (excepto administradores) -->
-                <div v-if="estadoAmistad !== 'amigos' && !(usuarioActual && usuarioActual.admin)" class="limited-access-message">
+                <div v-if="estadoAmistad !== 'amigos'" class="limited-access-message" th:if="${usuarioActual == null or !usuarioActual.admin}">
                     <div class="limited-access-icon">🔒</div>
                     <h3>Información Limitada</h3>
                     <p>Hazte amigo de este usuario para ver sus publicaciones y más detalles</p>
@@ -279,7 +281,19 @@
         window.primeraImagenPorPublicacion = /*[[${primeraImagenPorPublicacion}]]*/ {};
         window.estadoAmistadInicial = /*[[${estadoAmistad}]]*/ 'ninguno';
         window.userIdPerfil = /*[[${usuarioPerfil.id}]]*/ null;
-        window.usuarioActual = /*[[${usuarioActual}]]*/ null;
+        
+        // Procesar usuario actual con conversión correcta de booleanos
+        const usuarioActualRaw = /*[[${usuarioActual}]]*/ null;
+        window.usuarioActual = usuarioActualRaw ? {
+            id: usuarioActualRaw.id,
+            admin: usuarioActualRaw.admin === 'true' || usuarioActualRaw.admin === true
+        } : null;
+        
+        // Variable global para controlar la visibilidad del label de admin
+        window.mostrarVistaAdmin = window.usuarioActual && window.usuarioActual.admin;
+        
+        console.log('Usuario actual procesado en Thymeleaf:', window.usuarioActual);
+        console.log('Mostrar vista admin:', window.mostrarVistaAdmin);
     </script>
     
     <script>
@@ -385,11 +399,11 @@
                 this.loadPublications();
                 this.estadoAmistad = window.estadoAmistadInicial || 'ninguno';
                 
-                // Cargar datos del usuario actual
-                this.usuarioActual = {
-                    id: window.usuarioActual ? window.usuarioActual.id : null,
-                    admin: window.usuarioActual ? window.usuarioActual.admin : false
-                };
+                // Cargar datos del usuario actual (ya procesados en el script de Thymeleaf)
+                this.usuarioActual = window.usuarioActual || { id: null, admin: false };
+                
+                console.log('Usuario actual cargado en Vue:', this.usuarioActual);
+                console.log('Mostrar vista admin (desde Thymeleaf):', window.mostrarVistaAdmin);
             },
             methods: {
                 loadUserData() {
@@ -1520,11 +1534,20 @@
             padding: 5px 12px;
             border-radius: 20px;
             font-size: 0.8rem;
+        }
+        
+        .admin-label {
+            background: rgba(255, 215, 0, 0.2);
+            color: #ffd700;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
             font-weight: bold;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
-            border: 2px solid #ffd700;
+            margin-left: 8px;
+            box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
+            border: 1px solid #ffd700;
             animation: pulse 2s infinite;
         }
 

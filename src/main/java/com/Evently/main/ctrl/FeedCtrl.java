@@ -9,6 +9,8 @@ import com.Evently.main.bo.Usuario;
 import com.Evently.main.srv.EventoSrv;
 import com.Evently.main.srv.PublicacionSrv;
 import com.Evently.main.srv.UsuarioSrv;
+import com.Evently.main.srv.ConfirmacionParticipacionSrv;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,6 +28,9 @@ import java.util.Map;
 @RequestMapping("/feed")
 public class FeedCtrl {
 
+    @Autowired
+    private ConfirmacionParticipacionSrv confirmacionParticipacionSrv;
+
     @GetMapping("")
     public String mostrarFeed(@RequestParam(value = "tipo", defaultValue = "eventos") String tipo, 
                               HttpSession session, Model model) {
@@ -37,6 +42,10 @@ public class FeedCtrl {
         try {
             // Obtener usuario actual
             Usuario usuarioActual = (Usuario) session.getAttribute("UsuarioActual");
+            
+            // Recargar usuario desde la base de datos para obtener datos actualizados
+            UsuarioSrv usuarioSrv = new UsuarioSrv();
+            usuarioActual = usuarioSrv.getbyId(usuarioActual.getId());
             
             // Determinar qué tipo de feed mostrar
             model.addAttribute("tipoFeed", tipo);
@@ -63,6 +72,7 @@ public class FeedCtrl {
             Map<Integer, List<EventoImagen>> imagenesEventos = new HashMap<>();
             Map<Integer, String> organizadoresEventos = new HashMap<>();
             Map<Integer, Boolean> participacionEventos = new HashMap<>();
+            Map<Integer, Boolean> participacionPendienteEventos = new HashMap<>();
             
             // Agregar información adicional para cada evento
             UsuarioSrv usuarioSrv = new UsuarioSrv();
@@ -82,6 +92,10 @@ public class FeedCtrl {
                 // Verificar si el usuario actual participa en el evento
                 boolean participa = EventoSrv.isUserParticipant(evento.getId(), usuarioActual.getId());
                 participacionEventos.put(evento.getId(), participa);
+                
+                // Verificar si el usuario tiene participación pendiente de confirmación
+                boolean participacionPendiente = EventoSrv.isUserPendingParticipant(evento.getId(), usuarioActual.getId());
+                participacionPendienteEventos.put(evento.getId(), participacionPendiente);
             }
             
             // Pasar los eventos, sus imágenes, organizadores y participación al modelo
@@ -89,6 +103,7 @@ public class FeedCtrl {
             model.addAttribute("imagenesEventos", imagenesEventos);
             model.addAttribute("organizadoresEventos", organizadoresEventos);
             model.addAttribute("participacionEventos", participacionEventos);
+            model.addAttribute("participacionPendienteEventos", participacionPendienteEventos);
     }
     
     private void cargarFeedPublicaciones(Usuario usuarioActual, Model model) {
@@ -216,14 +231,34 @@ public class FeedCtrl {
                 resultado = EventoSrv.noparticipar(eventoId, usuarioId);
                 mensaje = resultado ? "Participación cancelada" : "Error cancelando participación";
             } else {
-                // Participar (rol por defecto: 2 - participante)
-                resultado = EventoSrv.participar(eventoId, usuarioId, 2);
-                mensaje = resultado ? "Participación confirmada" : "Error confirmando participación";
+                // Verificar si ya tiene participación pendiente
+                boolean participacionPendiente = EventoSrv.isUserPendingParticipant(eventoId, usuarioId);
+                if (participacionPendiente) {
+                    response.put("success", false);
+                    response.put("error", "Ya tienes una solicitud de participación pendiente. Revisa tu correo para confirmar.");
+                    return response;
+                }
+                
+                // Solicitar participación (enviar email de confirmación)
+                Map<String, Object> solicitudResult = confirmacionParticipacionSrv.solicitarParticipacion(eventoId, usuarioId);
+                resultado = (Boolean) solicitudResult.get("success");
+                mensaje = resultado ? (String) solicitudResult.get("message") : (String) solicitudResult.get("error");
             }
             
             response.put("success", resultado);
             response.put("message", mensaje);
-            response.put("participa", !yaParticipa);
+            
+            // Si se solicitó participación exitosamente, indicar que está pendiente
+            if (resultado && !yaParticipa) {
+                response.put("participa", false); // No está participando aún, está pendiente
+                response.put("pendiente", true);
+            } else if (resultado && yaParticipa) {
+                response.put("participa", false); // Ya no participa (se canceló)
+                response.put("pendiente", false);
+            } else {
+                response.put("participa", yaParticipa); // Estado actual
+                response.put("pendiente", false);
+            }
             
         } catch (Exception e) {
             response.put("error", "Error interno del servidor");

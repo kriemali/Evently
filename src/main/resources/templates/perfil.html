@@ -543,6 +543,8 @@
                         username: '[[${usuarioPerfil.username}]]',
                         fullname: '[[${usuarioPerfil.fullname}]]',
                         fotoPerfilId: '[[${fotoPerfilId}]]',
+                        isOrganizador: '[[${esOrganizador}]]',
+                        isAdmin: '[[${esAdmin}]]'
                     };
 
                     // Limpiar los datos de Thymeleaf
@@ -553,8 +555,19 @@
                     });
                     
                     // Asegurar que los valores booleanos se procesen correctamente
-                    this.user.isOrganizador = Boolean(this.user.isOrganizador);
-                    this.user.isAdmin = Boolean(this.user.isAdmin);
+                    // Convertir strings 'true'/'false' a booleanos reales
+                    console.log('Valores originales:', {
+                        isOrganizador: this.user.isOrganizador,
+                        isAdmin: this.user.isAdmin
+                    });
+                    
+                    this.user.isOrganizador = this.user.isOrganizador === 'true' || this.user.isOrganizador === true;
+                    this.user.isAdmin = this.user.isAdmin === 'true' || this.user.isAdmin === true;
+                    
+                    console.log('Valores procesados:', {
+                        isOrganizador: this.user.isOrganizador,
+                        isAdmin: this.user.isAdmin
+                    });
 
                     // Cargar estadísticas desde Thymeleaf
                     const statsData = {

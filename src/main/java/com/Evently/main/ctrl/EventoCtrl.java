@@ -10,8 +10,10 @@ import com.Evently.main.srv.EventoSrv;
 import com.Evently.main.srv.ImagenSrv;
 import com.Evently.main.srv.PublicacionSrv;
 import com.Evently.main.srv.UsuarioSrv;
+import com.Evently.main.srv.ConfirmacionParticipacionSrv;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -57,6 +59,9 @@ class OrdenImagen {
 @Controller
 @RequestMapping("/evento")
 public class EventoCtrl {
+
+    @Autowired
+    private ConfirmacionParticipacionSrv confirmacionParticipacionSrv;
 
     @GetMapping("/{eventoId}")
     public String mostrarEvento(@PathVariable Integer eventoId, HttpSession session, Model model) {
@@ -109,6 +114,9 @@ public class EventoCtrl {
             // Verificar si el usuario actual participa en el evento
             boolean usuarioParticipa = EventoSrv.isUserParticipant(eventoId, usuarioActual.getId());
             
+            // Verificar si el usuario tiene participación pendiente de confirmación
+            boolean usuarioParticipacionPendiente = EventoSrv.isUserPendingParticipant(eventoId, usuarioActual.getId());
+            
             // Obtener publicaciones del evento solo si el usuario es participante
             List<Publicacion> publicacionesEvento = new ArrayList<>();
             Map<Integer, Integer> primeraImagenPorPublicacion = new HashMap<>();
@@ -154,6 +162,7 @@ public class EventoCtrl {
             model.addAttribute("primeraImagenPorPublicacion", primeraImagenPorPublicacion);
             model.addAttribute("autoresPublicaciones", autoresPublicaciones);
             model.addAttribute("usuarioParticipa", usuarioParticipa);
+            model.addAttribute("usuarioParticipacionPendiente", usuarioParticipacionPendiente);
             model.addAttribute("eventoRealizado", eventoRealizado);
             model.addAttribute("puedeEditar", puedeEditar);
             model.addAttribute("usuarioActual", usuarioActual);
@@ -216,14 +225,26 @@ public class EventoCtrl {
                 resultado = EventoSrv.noparticipar(eventoId, usuarioId);
                 mensaje = resultado ? "Participación cancelada" : "Error cancelando participación";
             } else {
-                // Participar (rol por defecto: 2 - participante)
-                resultado = EventoSrv.participar(eventoId, usuarioId, 2);
-                mensaje = resultado ? "Participación confirmada" : "Error confirmando participación";
+                // Solicitar participación (enviar email de confirmación)
+                Map<String, Object> solicitudResult = confirmacionParticipacionSrv.solicitarParticipacion(eventoId, usuarioId);
+                resultado = (Boolean) solicitudResult.get("success");
+                mensaje = resultado ? (String) solicitudResult.get("message") : (String) solicitudResult.get("error");
             }
             
             response.put("success", resultado);
             response.put("message", mensaje);
-            response.put("participa", !yaParticipa); // Estado después de la operación
+            
+            // Si se solicitó participación exitosamente, indicar que está pendiente
+            if (resultado && !yaParticipa) {
+                response.put("participa", false); // No está participando aún, está pendiente
+                response.put("pendiente", true);
+            } else if (resultado && yaParticipa) {
+                response.put("participa", false); // Ya no participa (se canceló)
+                response.put("pendiente", false);
+            } else {
+                response.put("participa", yaParticipa); // Estado actual
+                response.put("pendiente", false);
+            }
             
             // Obtener número actualizado de participantes
             List<Usuario> participantes = EventoSrv.getParticipantesCompletos(eventoId);
@@ -759,6 +780,92 @@ public class EventoCtrl {
             
         } catch (Exception e) {
             System.err.println("Error creando categoría: " + e.getMessage());
+            response.put("error", "Error interno del servidor");
+            response.put("success", false);
+        }
+        
+        return response;
+    }
+    
+    @GetMapping("/confirmarparticipacion")
+    public String confirmarParticipacion(@RequestParam String token, Model model) {
+        System.out.println("🔍 DEBUG: Endpoint /confirmarparticipacion llamado con token: " + token);
+        
+        try {
+            if (confirmacionParticipacionSrv == null) {
+                System.err.println("❌ ERROR: confirmacionParticipacionSrv es null");
+                model.addAttribute("success", false);
+                model.addAttribute("error", "Servicio no disponible");
+                return "confirmacion-participacion";
+            }
+            
+            System.out.println("✅ DEBUG: Servicio disponible, procesando confirmación...");
+            Map<String, Object> resultado = confirmacionParticipacionSrv.confirmarParticipacion(token);
+            
+            if ((Boolean) resultado.get("success")) {
+                System.out.println("✅ DEBUG: Confirmación exitosa");
+                model.addAttribute("success", true);
+                model.addAttribute("message", resultado.get("message"));
+                model.addAttribute("eventoId", resultado.get("eventoId"));
+                model.addAttribute("eventoNombre", resultado.get("eventoNombre"));
+            } else {
+                System.out.println("❌ DEBUG: Error en confirmación: " + resultado.get("error"));
+                model.addAttribute("success", false);
+                model.addAttribute("error", resultado.get("error"));
+            }
+            
+        } catch (Exception e) {
+            System.err.println("❌ ERROR en confirmación de participación: " + e.getMessage());
+            e.printStackTrace();
+            model.addAttribute("success", false);
+            model.addAttribute("error", "Error interno del servidor: " + e.getMessage());
+        }
+        
+        return "confirmacion-participacion";
+    }
+    
+    @PostMapping("/{eventoId}/reenviar-confirmacion")
+    @ResponseBody
+    public Map<String, Object> reenviarConfirmacion(@PathVariable Integer eventoId, HttpSession session) {
+        Map<String, Object> response = new HashMap<>();
+        
+        try {
+            // Verificar si el usuario está logueado
+            if (session.getAttribute("UsuarioActual") == null) {
+                response.put("error", "Usuario no autenticado");
+                response.put("success", false);
+                return response;
+            }
+            
+            Usuario usuarioActual = (Usuario) session.getAttribute("UsuarioActual");
+            Integer usuarioId = usuarioActual.getId();
+            
+            // Verificar si el evento existe
+            Evento evento = EventoSrv.getbyid(eventoId);
+            if (evento == null) {
+                response.put("error", "Evento no encontrado");
+                response.put("success", false);
+                return response;
+            }
+            
+            // Verificar si el usuario tiene participación pendiente
+            if (!EventoSrv.isUserPendingParticipant(eventoId, usuarioId)) {
+                response.put("error", "No tienes una solicitud de participación pendiente para este evento");
+                response.put("success", false);
+                return response;
+            }
+            
+            // Reenviar confirmación
+            Map<String, Object> resultado = confirmacionParticipacionSrv.reenviarConfirmacion(eventoId, usuarioId);
+            
+            response.put("success", resultado.get("success"));
+            response.put("message", resultado.get("message"));
+            if (resultado.get("error") != null) {
+                response.put("error", resultado.get("error"));
+            }
+            
+        } catch (Exception e) {
+            System.err.println("Error reenviando confirmación: " + e.getMessage());
             response.put("error", "Error interno del servidor");
             response.put("success", false);
         }
