@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS EVENTO_PARTICIPANTE (
 	evento_id int NOT NULL,
 	usuario_id int NOT NULL,
 	rol int NOT NULL DEFAULT 2,
+	confirmado boolean NOT NULL DEFAULT FALSE,
 	PRIMARY KEY (evento_id, usuario_id)
 );
 
