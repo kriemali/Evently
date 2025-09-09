@@ -119,7 +119,7 @@ public class BuscadorCtrl {
                 if (cumpleFiltros && !fechaDesde.isEmpty()) {
                     try {
                         LocalDateTime fechaDesdeFiltro = LocalDateTime.parse(fechaDesde + "T00:00:00");
-                        if (evento.getFecha().toLocalDateTime().isBefore(fechaDesdeFiltro)) {
+                        if (evento.getFecha().isBefore(fechaDesdeFiltro)) {
                             cumpleFiltros = false;
                         }
                     } catch (DateTimeParseException e) {
@@ -131,7 +131,7 @@ public class BuscadorCtrl {
                 if (cumpleFiltros && !fechaHasta.isEmpty()) {
                     try {
                         LocalDateTime fechaHastaFiltro = LocalDateTime.parse(fechaHasta + "T23:59:59");
-                        if (evento.getFecha().toLocalDateTime().isAfter(fechaHastaFiltro)) {
+                        if (evento.getFecha().isAfter(fechaHastaFiltro)) {
                             cumpleFiltros = false;
                         }
                     } catch (DateTimeParseException e) {

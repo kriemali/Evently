@@ -524,7 +524,7 @@
                             <td th:text="${evento.id}">1</td>
                             <td th:text="${evento.nombre}">Evento Ejemplo</td>
                             <td th:text="${organizadoresEventos[evento.id]}">organizador1</td>
-                            <td th:text="${#temporals.format(evento.fecha.toLocalDateTime(), 'dd/MM/yyyy HH:mm')}">01/01/2024 10:00</td>
+                            <td th:text="${#temporals.format(evento.fecha, 'dd/MM/yyyy HH:mm')}">01/01/2024 10:00</td>
                             <td th:text="${evento.precio} + '€'">50€</td>
                             <td th:text="${evento.visualizaciones}">100</td>
                             <td>

@@ -86,7 +86,7 @@
                         <option value="">Selecciona un evento...</option>
                         <option th:each="evento : ${eventosElegibles}" 
                                 th:value="${evento.id}" 
-                                th:text="${evento.nombre + ' - ' + #temporals.format(evento.fecha.toLocalDateTime(), 'dd/MM/yyyy')}">
+                                th:text="${evento.nombre + ' - ' + #temporals.format(evento.fecha, 'dd/MM/yyyy')}">
                         </option>
                     </select>
                 </div>

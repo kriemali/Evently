@@ -12,8 +12,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
-import java.time.ZonedDateTime;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -27,7 +25,7 @@ public class EventoDAO {
 
             stmt.setString(1, evento.getNombre());
             stmt.setInt(2, evento.getOrganizador());
-            stmt.setTimestamp(3, Timestamp.from(evento.getFecha().toInstant()));
+            stmt.setTimestamp(3, Timestamp.valueOf(evento.getFecha()));
             stmt.setString(4, evento.getDescripcion());
             stmt.setInt(5, evento.getPrecio());
             stmt.setInt(6, evento.getVisualizaciones() != null ? evento.getVisualizaciones() : 0);
@@ -55,15 +53,11 @@ public class EventoDAO {
             stmt.setInt(1, id);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    Timestamp timestamp = rs.getTimestamp("fecha");
-                    ZonedDateTime fecha = timestamp != null ? 
-                        timestamp.toInstant().atZone(ZoneId.of("UTC")) : null;
-                    
                     evento = new Evento(
                         rs.getInt("id"),
                         rs.getString("nombre"),
                         rs.getInt("organizador"),
-                        fecha,
+                        rs.getTimestamp("fecha").toLocalDateTime(),
                         rs.getString("descripcion"),
                         rs.getInt("precio"),
                         rs.getInt("visualizaciones")
@@ -551,10 +545,7 @@ public class EventoDAO {
                     evento.setId(rs.getInt("id"));
                     evento.setNombre(rs.getString("nombre"));
                     evento.setOrganizador(rs.getInt("organizador"));
-                    Timestamp timestamp = rs.getTimestamp("fecha");
-                    ZonedDateTime fecha = timestamp != null ? 
-                        timestamp.toInstant().atZone(ZoneId.of("UTC")) : null;
-                    evento.setFecha(fecha);
+                    evento.setFecha(rs.getTimestamp("fecha").toLocalDateTime());
                     evento.setDescripcion(rs.getString("descripcion"));
                     evento.setPrecio(rs.getInt("precio"));
                     evento.setVisualizaciones(rs.getInt("visualizaciones"));

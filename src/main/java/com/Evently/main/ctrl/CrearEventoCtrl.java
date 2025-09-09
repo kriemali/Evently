@@ -6,7 +6,6 @@ import com.Evently.main.bo.Usuario;
 import com.Evently.main.srv.CategoriaSrv;
 import com.Evently.main.srv.EventoSrv;
 import com.Evently.main.srv.ImagenSrv;
-import com.Evently.main.srv.UniversalTimezoneService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,11 +28,6 @@ public class CrearEventoCtrl {
     // ID constante para el usuario administrador "evently"
     private static final int EVENTLY_ADMIN_ID = 1; // Cambiar por el ID real cuando lo crees
     
-    private final UniversalTimezoneService timezoneService;
-    
-    public CrearEventoCtrl(UniversalTimezoneService timezoneService) {
-        this.timezoneService = timezoneService;
-    }
     
     @GetMapping("/crearevento")
     public String mostrarCrearEvento(HttpSession session, Model model) {
@@ -132,7 +126,6 @@ public class CrearEventoCtrl {
             @RequestParam int precio,
             @RequestParam("eventImages") MultipartFile[] eventImages,
             @RequestParam(value = "categorias", required = false) String[] categorias,
-            @RequestParam(value = "userTimezone", required = false) String userTimezone,
             HttpSession session,
             Model model
     ) {
@@ -198,15 +191,12 @@ public class CrearEventoCtrl {
                 organizadorId = usuario.getId();
             }
             
-            // Detectar zona horaria del usuario (por defecto Europe/Madrid)
-            String detectedTimezone = timezoneService.detectUserTimezone(userTimezone);
-            
             // Crear el evento
             Evento evento = new Evento();
             evento.setNombre(nombre.trim());
             evento.setOrganizador(organizadorId);
-            // La fecha viene en UTC desde el frontend, crear ZonedDateTime en UTC
-            evento.setFecha(timezoneService.toUTCZoned(fecha, detectedTimezone));
+            // La fecha viene en UTC desde el frontend, almacenar directamente
+            evento.setFecha(fecha); // Ya viene en UTC desde el frontend
             evento.setDescripcion(descripcion.trim());
             evento.setPrecio(precio);
             evento.setVisualizaciones(0);

@@ -104,9 +104,7 @@ public class EventoCtrl {
             List<Usuario> participantes = EventoSrv.getParticipantesCompletos(eventoId);
 
             // Verificar si el evento ya ha pasado
-            LocalDateTime fechaEvento = evento.getFecha().toInstant()
-                .atZone(ZoneId.systemDefault())
-                .toLocalDateTime();
+            LocalDateTime fechaEvento = evento.getFecha();
             boolean eventoRealizado = fechaEvento.isBefore(LocalDateTime.now());
             
             // Verificar si el usuario actual participa en el evento
@@ -200,9 +198,7 @@ public class EventoCtrl {
             }
             
             // Verificar si el evento ya ha pasado
-            LocalDateTime fechaEvento = evento.getFecha().toInstant()
-                .atZone(ZoneId.systemDefault())
-                .toLocalDateTime();
+            LocalDateTime fechaEvento = evento.getFecha();
             if (fechaEvento.isBefore(LocalDateTime.now())) {
                 response.put("error", "No se puede participar en un evento que ya ha transcurrido");
                 response.put("success", false);
@@ -337,9 +333,7 @@ public class EventoCtrl {
             }
             
             // Verificar si el evento ya ha transcurrido
-            LocalDateTime fechaEvento = evento.getFecha().toInstant()
-                .atZone(ZoneId.systemDefault())
-                .toLocalDateTime();
+            LocalDateTime fechaEvento = evento.getFecha();
             if (fechaEvento.isBefore(LocalDateTime.now())) {
                 response.put("error", "No se puede editar un evento que ya ha transcurrido");
                 response.put("success", false);
@@ -586,9 +580,7 @@ public class EventoCtrl {
             }
             
             // Verificar si el evento ya ha transcurrido
-            LocalDateTime fechaEvento = evento.getFecha().toInstant()
-                .atZone(ZoneId.systemDefault())
-                .toLocalDateTime();
+            LocalDateTime fechaEvento = evento.getFecha();
             boolean yaTranscurrido = fechaEvento.isBefore(LocalDateTime.now());
             
             if (yaTranscurrido) {

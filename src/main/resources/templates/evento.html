@@ -123,7 +123,7 @@
                 <div class="evento-meta-info">
                     <div class="meta-item">
                         <span class="meta-label">📅 Fecha:</span>
-                        <span class="meta-value" th:text="${#temporals.format(evento.fecha.toLocalDateTime(), 'dd/MM/yyyy HH:mm')}">Fecha</span>
+                        <span class="meta-value" th:text="${#temporals.format(evento.fecha, 'dd/MM/yyyy HH:mm')}">Fecha</span>
                     </div>
                     <div class="meta-item">
                         <span class="meta-label">👤 Organizador:</span>
