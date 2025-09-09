@@ -527,7 +527,7 @@ public class EventoDAO {
         String sql = "SELECT e.id, e.nombre, e.organizador, e.fecha, e.descripcion, e.precio, e.visualizaciones " +
                      "FROM EVENTO e " +
                      "INNER JOIN EVENTO_PARTICIPANTE ep ON e.id = ep.evento_id " +
-                     "WHERE ep.usuario_id = ? AND ep.confirmado = true" +
+                     "WHERE ep.usuario_id = ? AND ep.confirmado = true " +
                      "AND e.fecha < NOW() " +
                      "AND NOT EXISTS (SELECT 1 FROM PUBLICACION p WHERE p.autor = ? AND p.evento = e.id) " +
                      "ORDER BY e.fecha DESC";
