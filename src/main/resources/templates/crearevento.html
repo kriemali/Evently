@@ -558,8 +558,8 @@
                         // Crear un objeto Date con la fecha seleccionada en zona horaria local
                         const fechaLocal = new Date(fechaInput.value + ':00');
                         
-                        // Convertir a UTC usando toISOString() y formatear para datetime-local
-                        const fechaUTC = new Date(fechaLocal.getTime() - (fechaLocal.getTimezoneOffset() * 60000));
+                        // Convertir a UTC: SUMAR el offset (getTimezoneOffset() retorna -120 para UTC+2, entonces sumamos para ir a UTC)
+                        const fechaUTC = new Date(fechaLocal.getTime() + (fechaLocal.getTimezoneOffset() * 60000));
                         
                         const year = fechaUTC.getFullYear();
                         const month = String(fechaUTC.getMonth() + 1).padStart(2, '0');
@@ -570,8 +570,8 @@
                         const fechaUTCString = `${year}-${month}-${day}T${hours}:${minutes}`;
                         fechaInput.value = fechaUTCString;
                         
-                        console.log('Fecha local del usuario:', fechaInput.value);
-                        console.log('Fecha convertida a UTC:', fechaUTCString);
+                        console.log('Fecha local del usuario (antes de convertir):', fechaInput.value);
+                        console.log('Fecha convertida a UTC (después de convertir):', fechaUTCString);
                     }
                 },
                 
