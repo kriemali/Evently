@@ -539,11 +539,58 @@
                         return false;
                     }
                     
+                    // Convertir fecha local a UTC antes del envío
+                    this.convertirFechaAUTC();
+                    
+                    // Agregar header de zona horaria del usuario
+                    this.agregarTimezoneHeader();
+                    
                     // Sincronizar una vez más antes del envío
                     this.syncFilesWithInput();
                     
                     // Permitir que el formulario se envíe normalmente
                     return true;
+                },
+                
+                convertirFechaAUTC() {
+                    const fechaInput = document.getElementById('fecha');
+                    if (fechaInput.value) {
+                        // Crear un objeto Date con la fecha seleccionada en zona horaria local
+                        const fechaLocal = new Date(fechaInput.value + ':00');
+                        
+                        // Convertir a UTC usando toISOString() y formatear para datetime-local
+                        const fechaUTC = new Date(fechaLocal.getTime() - (fechaLocal.getTimezoneOffset() * 60000));
+                        
+                        const year = fechaUTC.getFullYear();
+                        const month = String(fechaUTC.getMonth() + 1).padStart(2, '0');
+                        const day = String(fechaUTC.getDate()).padStart(2, '0');
+                        const hours = String(fechaUTC.getHours()).padStart(2, '0');
+                        const minutes = String(fechaUTC.getMinutes()).padStart(2, '0');
+                        
+                        const fechaUTCString = `${year}-${month}-${day}T${hours}:${minutes}`;
+                        fechaInput.value = fechaUTCString;
+                        
+                        console.log('Fecha local del usuario:', fechaInput.value);
+                        console.log('Fecha convertida a UTC:', fechaUTCString);
+                    }
+                },
+                
+                agregarTimezoneHeader() {
+                    // Obtener la zona horaria del usuario
+                    const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+                    
+                    // Crear un input hidden para enviar la zona horaria
+                    let timezoneInput = document.getElementById('user-timezone');
+                    if (!timezoneInput) {
+                        timezoneInput = document.createElement('input');
+                        timezoneInput.type = 'hidden';
+                        timezoneInput.id = 'user-timezone';
+                        timezoneInput.name = 'userTimezone';
+                        document.querySelector('form').appendChild(timezoneInput);
+                    }
+                    timezoneInput.value = userTimezone;
+                    
+                    console.log('Zona horaria del usuario:', userTimezone);
                 },
                 
                 // Métodos para manejar categorías

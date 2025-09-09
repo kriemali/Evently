@@ -798,7 +798,7 @@
             <!-- Event Info -->
             <div class="event-info">
                 <h4>📅 <span th:text="${evento.nombre}">Nombre del Evento</span></h4>
-                <div class="event-date" th:text="${#dates.format(evento.fecha, 'dd/MM/yyyy HH:mm')}">Fecha del evento</div>
+                <div class="event-date" th:text="${#temporals.format(evento.fecha.toLocalDateTime(), 'dd/MM/yyyy HH:mm')}">Fecha del evento</div>
             </div>
 
             <!-- Publication Text -->

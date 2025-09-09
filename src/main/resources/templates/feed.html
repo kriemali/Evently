@@ -95,7 +95,7 @@
                         <div class="event-header-left">
                             <h3 th:text="${evento.nombre}" class="event-title">Nombre del Evento</h3>
                             <div class="event-meta">
-                                <span class="event-date" th:text="${#dates.format(evento.fecha, 'dd/MM/yyyy HH:mm')}">Fecha</span>
+                                <span class="event-date" th:text="${#temporals.format(evento.fecha.toLocalDateTime(), 'dd/MM/yyyy HH:mm')}">Fecha</span>
                                 <span class="event-price" th:text="${evento.precio == 0 ? 'Gratis' : evento.precio + '€'}">Precio</span>
                             </div>
                         </div>
