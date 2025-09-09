@@ -14,6 +14,14 @@ spring:
         jdbc:
           time_zone: ${TIMEZONE:UTC}
   
+  # Configuración de Spring Session
+  session:
+    store-type: jdbc
+    jdbc:
+      initialize-schema: always
+      table-name: SPRING_SESSION
+    timeout: 86400 # 24 horas en segundos
+  
   # Configuración para multipart/form-data
   servlet:
     multipart:
@@ -39,6 +47,13 @@ spring:
 
 server:
   port: ${PORT:8080}
+  servlet:
+    session:
+      timeout: 86400 # 24 horas en segundos
+      cookie:
+        max-age: 86400 # 24 horas en segundos
+        http-only: true
+        secure: false # Cambiar a true en producción con HTTPS
   tomcat:
     max-http-form-post-size: 50MB
     max-connections: 8192
