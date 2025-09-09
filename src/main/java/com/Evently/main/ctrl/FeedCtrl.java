@@ -10,6 +10,7 @@ import com.Evently.main.srv.EventoSrv;
 import com.Evently.main.srv.PublicacionSrv;
 import com.Evently.main.srv.UsuarioSrv;
 import com.Evently.main.srv.ConfirmacionParticipacionSrv;
+import com.Evently.main.srv.SimpleTimezoneService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import jakarta.servlet.http.HttpSession;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +32,9 @@ public class FeedCtrl {
 
     @Autowired
     private ConfirmacionParticipacionSrv confirmacionParticipacionSrv;
+    
+    @Autowired
+    private SimpleTimezoneService timezoneService;
 
     @GetMapping("")
     public String mostrarFeed(@RequestParam(value = "tipo", defaultValue = "eventos") String tipo, 
@@ -65,8 +70,12 @@ public class FeedCtrl {
     }
     
     private void cargarFeedEventos(Usuario usuarioActual, Model model) {
+        try {
             // Cargar eventos futuros para el feed
             List<Evento> todosLosEventos = EventoSrv.getFeed(); // Solo eventos que aún no han ocurrido
+            
+            // Detectar zona horaria del usuario (por defecto Europe/Madrid)
+            String userTimezone = timezoneService.detectUserTimezone("Europe/Madrid");
             
             // Crear mapas para almacenar las imágenes, organizadores y participación de cada evento
             Map<Integer, List<EventoImagen>> imagenesEventos = new HashMap<>();
@@ -77,6 +86,10 @@ public class FeedCtrl {
             // Agregar información adicional para cada evento
             UsuarioSrv usuarioSrv = new UsuarioSrv();
             for (Evento evento : todosLosEventos) {
+                // Convertir fecha UTC a zona horaria del usuario
+                LocalDateTime fechaLocal = timezoneService.fromUTC(evento.getFecha(), userTimezone);
+                evento.setFecha(fechaLocal);
+                
                 // Obtener información del organizador
                 Usuario organizador = usuarioSrv.getbyId(evento.getOrganizador());
                 if (organizador != null) {
@@ -104,6 +117,9 @@ public class FeedCtrl {
             model.addAttribute("organizadoresEventos", organizadoresEventos);
             model.addAttribute("participacionEventos", participacionEventos);
             model.addAttribute("participacionPendienteEventos", participacionPendienteEventos);
+        } catch (Exception e) {
+            model.addAttribute("error", "Error cargando eventos del feed");
+        }
     }
     
     private void cargarFeedPublicaciones(Usuario usuarioActual, Model model) {

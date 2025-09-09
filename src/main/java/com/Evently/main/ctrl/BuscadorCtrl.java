@@ -6,6 +6,7 @@ import com.Evently.main.bo.Usuario;
 import com.Evently.main.srv.CategoriaSrv;
 import com.Evently.main.srv.EventoSrv;
 import com.Evently.main.srv.UsuarioSrv;
+import com.Evently.main.srv.SimpleTimezoneService;
 import com.Evently.main.dao.UsuarioDAO;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,10 +20,14 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import org.springframework.beans.factory.annotation.Autowired;
 
 @Controller
 @RequestMapping("/buscador")
 public class BuscadorCtrl {
+
+    @Autowired
+    private SimpleTimezoneService timezoneService;
 
     @GetMapping("")
     public String mostrarBuscador(@RequestParam(defaultValue = "eventos") String tipo, 
@@ -62,6 +67,18 @@ public class BuscadorCtrl {
                 // Búsqueda de eventos (por defecto)
                 resultados = EventoSrv.buscador(query);
                 
+                // Convertir fechas UTC a zona horaria del usuario
+                if (resultados != null) {
+                    String userTimezone = timezoneService.detectUserTimezone("Europe/Madrid");
+                    for (Object obj : resultados) {
+                        if (obj instanceof Evento) {
+                            Evento evento = (Evento) obj;
+                            LocalDateTime fechaLocal = timezoneService.fromUTC(evento.getFecha(), userTimezone);
+                            evento.setFecha(fechaLocal);
+                        }
+                    }
+                }
+                
                 // Si hay filtros aplicados, filtrar los resultados
                 if (resultados != null && (!categoria.isEmpty() || !fechaDesde.isEmpty() || !fechaHasta.isEmpty())) {
                     resultados = filtrarEventos(resultados, categoria, fechaDesde, fechaHasta);
@@ -95,9 +112,17 @@ public class BuscadorCtrl {
     private List<Evento> filtrarEventos(List<?> eventos, String categoria, String fechaDesde, String fechaHasta) {
         List<Evento> eventosFiltrados = new ArrayList<>();
         
+        // Detectar zona horaria del usuario (por defecto Europe/Madrid)
+        String userTimezone = timezoneService.detectUserTimezone("Europe/Madrid");
+        
         for (Object obj : eventos) {
             if (obj instanceof Evento) {
                 Evento evento = (Evento) obj;
+                
+                // Convertir fecha UTC a zona horaria del usuario
+                LocalDateTime fechaLocal = timezoneService.fromUTC(evento.getFecha(), userTimezone);
+                evento.setFecha(fechaLocal);
+                
                 boolean cumpleFiltros = true;
                 
                 // Filtro por categoría

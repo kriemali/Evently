@@ -11,6 +11,7 @@ import com.Evently.main.srv.ImagenSrv;
 import com.Evently.main.srv.PublicacionSrv;
 import com.Evently.main.srv.UsuarioSrv;
 import com.Evently.main.srv.ConfirmacionParticipacionSrv;
+import com.Evently.main.srv.SimpleTimezoneService;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,6 +63,9 @@ public class EventoCtrl {
 
     @Autowired
     private ConfirmacionParticipacionSrv confirmacionParticipacionSrv;
+    
+    @Autowired
+    private SimpleTimezoneService timezoneService;
 
     @GetMapping("/{eventoId}")
     public String mostrarEvento(@PathVariable Integer eventoId, HttpSession session, Model model) {
@@ -81,11 +85,19 @@ public class EventoCtrl {
                 return "error";
             }
             
+            // Convertir fecha UTC a zona horaria del usuario
+            String userTimezone = timezoneService.detectUserTimezone("Europe/Madrid");
+            LocalDateTime fechaLocal = timezoneService.fromUTC(evento.getFecha(), userTimezone);
+            evento.setFecha(fechaLocal);
+            
             // Incrementar visualizaciones cada vez que se accede a la página
             EventoSrv.incrementarVisualizaciones(eventoId);
             
             // Recargar el evento para obtener las visualizaciones actualizadas
             evento = EventoSrv.getbyid(eventoId);
+            // Convertir la fecha nuevamente después de recargar
+            fechaLocal = timezoneService.fromUTC(evento.getFecha(), userTimezone);
+            evento.setFecha(fechaLocal);
             
             // Obtener información del organizador
             UsuarioSrv usuarioSrv = new UsuarioSrv();
