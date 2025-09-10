@@ -465,7 +465,7 @@ public class EventoDAO {
         return false;
     }
 
-    public static boolean confirmarParticipacion(Integer eventoId, Integer usuarioId){
+    public static boolean confirmarParticipacion(Integer eventoId, Integer usuarioId){ //Confirmar participación al evento
         String sql = "UPDATE EVENTO_PARTICIPANTE SET confirmado = true WHERE evento_id = ? AND usuario_id = ?";
         try (Connection conn = Connect.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
