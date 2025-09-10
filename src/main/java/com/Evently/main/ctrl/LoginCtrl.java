@@ -8,25 +8,43 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+/**
+ * Controlador para la funcionalidad de login
+ */
 @Controller
 public class LoginCtrl {
 
     private static final Logger logger = LoggerFactory.getLogger(LoginCtrl.class);
 
     @Autowired
-    private UsuarioSrv ususrv;
+    private UsuarioSrv usuarioSrv;
 
+    /**
+     * Muestra la página de login
+     */
+    @GetMapping("/login")
+    public String mostrarLogin() {
+        return "login";
+    }
+
+    /**
+     * Procesa el formulario de login
+     */
     @PostMapping("/login")
-    public String login(@RequestParam String username, @RequestParam String password, HttpSession session, Model model) {
+    public String procesarLogin(@RequestParam String username, 
+                               @RequestParam String password, 
+                               HttpSession session, 
+                               Model model) {
         logger.info("Intento de login para usuario: {}", username);
 
-        boolean valido = ususrv.login(username, password);
+        boolean valido = usuarioSrv.login(username, password);
 
         if (valido) {
-            Usuario usuario = ususrv.getbyusername(username);
+            Usuario usuario = usuarioSrv.getbyusername(username);
             session.setAttribute("UsuarioActual", usuario);
             logger.info("Login exitoso para usuario: {}", usuario.getUsername());
             return "redirect:/feed";

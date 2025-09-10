@@ -209,7 +209,7 @@
         /* Welcome Page Styles */
         .welcome-page {
             font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 50%, #333333 100%);
             color: #ffffff;
             min-height: 100vh;
             overflow-x: hidden;
@@ -222,9 +222,9 @@
             left: 0;
             right: 0;
             z-index: 1000;
-            background: rgba(15, 15, 35, 0.95);
+            background: rgba(0, 0, 0, 0.95);
             backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid #00d4ff;
         }
 
         .welcome-nav {
@@ -245,7 +245,7 @@
         .nav-brand .logo-icon {
             width: 40px;
             height: 40px;
-            background: linear-gradient(135deg, #ff6b6b, #ffd93d);
+            background: #00d4ff;
             border-radius: 10px;
             display: flex;
             align-items: center;
@@ -257,10 +257,7 @@
         .nav-brand .logo-text {
             font-size: 1.5rem;
             font-weight: 700;
-            background: linear-gradient(135deg, #ff6b6b, #ffd93d);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            color: #00d4ff;
         }
 
         .nav-actions {
@@ -294,16 +291,13 @@
         }
 
         .title-highlight {
-            background: linear-gradient(135deg, #ff6b6b, #ffd93d);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            color: #00d4ff;
         }
 
         .hero-subtitle {
             font-size: 1.25rem;
             line-height: 1.6;
-            color: #b8b8d1;
+            color: #cccccc;
             margin-bottom: 2rem;
         }
 
@@ -342,7 +336,7 @@
 
         .floating-card i {
             font-size: 2rem;
-            color: #ffd93d;
+            color: #00d4ff;
         }
 
         .floating-card span {
@@ -389,10 +383,7 @@
             font-weight: 700;
             text-align: center;
             margin-bottom: 3rem;
-            background: linear-gradient(135deg, #ff6b6b, #ffd93d);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            color: #00d4ff;
         }
 
         .problem-grid {
@@ -417,7 +408,7 @@
         .problem-icon {
             width: 80px;
             height: 80px;
-            background: linear-gradient(135deg, #ff6b6b, #ffd93d);
+            background: #00d4ff;
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -434,7 +425,7 @@
         }
 
         .problem-card p {
-            color: #b8b8d1;
+            color: #cccccc;
             line-height: 1.6;
         }
 
@@ -454,7 +445,7 @@
         .solution-description {
             font-size: 1.25rem;
             line-height: 1.6;
-            color: #b8b8d1;
+            color: #cccccc;
             margin-bottom: 2rem;
         }
 
@@ -471,7 +462,7 @@
         }
 
         .feature-item i {
-            color: #4ade80;
+            color: #00d4ff;
             font-size: 1.2rem;
         }
 
@@ -516,7 +507,7 @@
         }
 
         .mockup-dots span:first-child {
-            background: #ff6b6b;
+            background: #00d4ff;
         }
 
         .mockup-content {
@@ -545,18 +536,59 @@
         .event-info p {
             margin: 0 0 0.25rem 0;
             font-size: 0.8rem;
-            color: #b8b8d1;
+            color: #cccccc;
         }
 
         .event-participants {
             font-size: 0.7rem;
-            color: #4ade80;
+            color: #00d4ff;
+        }
+
+        /* Button Styles */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #00d4ff;
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            background: #00b8e6;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #ffffff;
+            border: 1px solid #00d4ff;
+        }
+
+        .btn-outline:hover {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: #00b8e6;
+        }
+
+        .btn-lg {
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
         }
 
         /* CTA Section */
         .cta-section {
             padding: 6rem 2rem;
-            background: linear-gradient(135deg, #ff6b6b, #ffd93d);
+            background: linear-gradient(135deg, #00d4ff, #00b8e6);
             text-align: center;
         }
 
@@ -624,7 +656,7 @@
         }
 
         .footer-tagline {
-            color: #b8b8d1;
+            color: #cccccc;
         }
 
         /* Background Animation */
@@ -641,7 +673,7 @@
         .floating-shape {
             position: absolute;
             border-radius: 50%;
-            background: linear-gradient(135deg, rgba(255, 107, 107, 0.1), rgba(255, 217, 61, 0.1));
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(0, 184, 230, 0.1));
             animation: float-shape 20s infinite linear;
         }
 
