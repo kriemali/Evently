@@ -7,6 +7,8 @@ import com.Evently.main.bo.Usuario;
 import com.Evently.main.bo.Amigos;
 import com.Evently.main.bo.SolicitudAmistadDTO;
 import com.Evently.main.dao.UsuarioDAO;
+import com.Evently.main.srv.PasswordService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -15,6 +17,9 @@ import java.util.Map;
 
 @Service
 public class UsuarioSrv {
+    
+    @Autowired
+    private PasswordService passwordService;
     public int insert(Usuario usuario) {
         int userid = 0;
         String username = usuario.getUsername();
@@ -39,14 +44,19 @@ public class UsuarioSrv {
         }
     }
 
-    public static boolean login (String username, byte[] password){
+    public boolean login (String username, String password){
         // Primero verificar que el usuario existe
         if (!UsuarioDAO.usernameExists(username)) {
             return false;
         }
         
-        // Si el usuario existe, verificar la contraseña
-        return UsuarioDAO.login(username, password);
+        // Obtener el usuario y verificar la contraseña con BCrypt
+        Usuario usuario = UsuarioDAO.getByUsername(username);
+        if (usuario != null && usuario.getPassword() != null) {
+            return passwordService.verifyPassword(password, usuario.getPassword());
+        }
+        
+        return false;
     }
 
     public boolean existeusername(String username) {
@@ -90,7 +100,9 @@ public class UsuarioSrv {
                 Object nuevaPassword = nuevosDatos.get("password");
                 if (nuevaPassword instanceof String) {
                     // Convertir la contraseña a byte[] si es necesario
-                    nuevosDatos.put("password", ((String) nuevaPassword).getBytes());
+                    // Encriptar la nueva contraseña con BCrypt
+                    String hashedPassword = passwordService.encodePassword((String) nuevaPassword);
+                    nuevosDatos.put("password", hashedPassword);
                 }
             }
 

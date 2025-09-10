@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.beans.factory.annotation.Autowired;
 import jakarta.servlet.http.HttpSession;
 
 import java.util.HashMap;
@@ -27,6 +28,9 @@ import java.util.Map;
 @RequestMapping("/perfil")
 public class PerfilCtrl {
     
+    @Autowired
+    private UsuarioSrv usuarioSrv;
+    
     @GetMapping
     public String mostrarPerfil(HttpSession session, Model model) {
         // Verificar si el usuario está logueado
@@ -36,7 +40,6 @@ public class PerfilCtrl {
         
         try {
             // Obtener usuario actual (es el mismo que el perfil que se muestra)
-            UsuarioSrv usuarioSrv = new UsuarioSrv();
             Usuario usuarioActual = (Usuario) session.getAttribute("UsuarioActual");
             Integer userId = usuarioActual.getId();
             
@@ -145,7 +148,7 @@ public class PerfilCtrl {
             Integer userId = usuarioActual.getId();
             
             // Obtener el usuario actual de la base de datos
-            UsuarioSrv usuarioSrv = new UsuarioSrv();
+            // Usar el servicio inyectado
             Usuario usuarioExistente = usuarioSrv.getbyId(userId);
             
             if (usuarioExistente == null) {
@@ -183,7 +186,8 @@ public class PerfilCtrl {
                     response.put("error", "La contraseña debe tener al menos 6 caracteres");
                     return response;
                 }
-                camposActualizar.put("password", password.getBytes());
+                // La contraseña se encriptará en el servicio
+                camposActualizar.put("password", password);
             }
             
             // Procesar nueva imagen de perfil si se proporcionó
@@ -270,7 +274,7 @@ public class PerfilCtrl {
             Integer userId = usuarioActual.getId();
             
             // Obtener el usuario actual de la base de datos
-            UsuarioSrv usuarioSrv = new UsuarioSrv();
+            // Usar el servicio inyectado
             Usuario usuarioExistente = usuarioSrv.getbyId(userId);
             
             if (usuarioExistente == null) {
@@ -286,8 +290,8 @@ public class PerfilCtrl {
                 return response;
             }
             
-            // Verificar que la contraseña sea correcta
-            boolean passwordCorrecta = UsuarioSrv.login(usuarioExistente.getUsername(), password.getBytes());
+            // Verificar que la contraseña sea correcta usando UsuarioSrv
+            boolean passwordCorrecta = usuarioSrv.login(usuarioExistente.getUsername(), password);
             if (!passwordCorrecta) {
                 response.put("success", false);
                 response.put("error", "La contraseña es incorrecta");
@@ -330,7 +334,7 @@ public class PerfilCtrl {
                 response.put("error", "Usuario no autenticado");
                 return response;
             }
-            UsuarioSrv usuarioSrv = new UsuarioSrv();
+            // Usar el servicio inyectado
             
             Usuario usuarioActual = (Usuario) session.getAttribute("UsuarioActual");
             Integer userId = usuarioActual.getId();
@@ -399,7 +403,7 @@ public class PerfilCtrl {
             Integer usuarioActualId = usuarioActual.getId();
             
             // Verificar si el usuario objetivo existe
-            UsuarioSrv usuarioSrv = new UsuarioSrv();
+            // Usar el servicio inyectado
             Usuario usuarioObjetivo = usuarioSrv.getbyId(usuarioId);
             if (usuarioObjetivo == null) {
                 response.put("success", false);

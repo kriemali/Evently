@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS USUARIO (
 	id serial NOT NULL UNIQUE,
 	username varchar(30) NOT NULL UNIQUE,
-	password bytea NOT NULL,
+	password varchar(255) NOT NULL,
 	fullname varchar(50) NOT NULL,
 	correo varchar(40) NOT NULL UNIQUE,
 	foto_id int DEFAULT 1,

@@ -23,7 +23,7 @@ public class LoginCtrl {
     public String login(@RequestParam String username, @RequestParam String password, HttpSession session, Model model) {
         logger.info("Intento de login para usuario: {}", username);
 
-        boolean valido = UsuarioSrv.login(username, password.getBytes());
+        boolean valido = ususrv.login(username, password);
 
         if (valido) {
             Usuario usuario = ususrv.getbyusername(username);

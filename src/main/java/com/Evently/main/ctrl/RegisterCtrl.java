@@ -3,6 +3,8 @@ package com.Evently.main.ctrl;
 import com.Evently.main.bo.Usuario;
 import com.Evently.main.srv.UsuarioSrv;
 import com.Evently.main.srv.ImagenSrv;
+import com.Evently.main.srv.PasswordService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,6 +14,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Controller
 public class RegisterCtrl {
+    
+    @Autowired
+    private PasswordService passwordService;
     
     @GetMapping("/register")
     public String mostrarRegistro() {
@@ -31,7 +36,9 @@ public class RegisterCtrl {
             // Crear objeto Usuario con los datos del formulario
             Usuario usuario = new Usuario();
             usuario.setUsername(username);
-            usuario.setPassword(password.getBytes());
+            // Encriptar la contraseña usando BCrypt
+            String hashedPassword = passwordService.encodePassword(password);
+            usuario.setPassword(hashedPassword);
             usuario.setFullname(fullname);
             usuario.setCorreo(email);
             usuario.setFotoId(null);

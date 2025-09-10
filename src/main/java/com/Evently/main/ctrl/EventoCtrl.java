@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.beans.factory.annotation.Autowired;
 import jakarta.servlet.http.HttpSession;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -60,6 +61,9 @@ class OrdenImagen {
 @Controller
 @RequestMapping("/evento")
 public class EventoCtrl {
+    
+    @Autowired
+    private UsuarioSrv usuarioSrv;
 
     @Autowired
     private ConfirmacionParticipacionSrv confirmacionParticipacionSrv;
@@ -640,7 +644,8 @@ public class EventoCtrl {
             Usuario usuarioActual = (Usuario) session.getAttribute("UsuarioActual");
             
             // Verificar la contraseña usando el sistema de login existente
-            boolean passwordCorrecta = UsuarioSrv.login(usuarioActual.getUsername(), password.getBytes());
+            // Usar el servicio inyectado
+            boolean passwordCorrecta = usuarioSrv.login(usuarioActual.getUsername(), password);
             
             if (passwordCorrecta) {
                 response.put("success", true);
@@ -663,9 +668,7 @@ public class EventoCtrl {
     @ResponseBody
     public Map<String, Object> borrarEvento(@PathVariable Integer eventoId, HttpSession session) {
         Map<String, Object> response = new HashMap<>();
-        
 
-        
         try {
             // Verificar si el usuario está logueado
             if (session.getAttribute("UsuarioActual") == null) {

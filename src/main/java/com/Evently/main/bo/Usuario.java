@@ -7,7 +7,7 @@ public class Usuario implements Serializable {
     
     private Integer id;
     private String username;
-    private byte[] password;
+    private String password;
     private String fullname;
     private String correo;
     private Integer fotoId;
@@ -17,7 +17,7 @@ public class Usuario implements Serializable {
     public Usuario() {
     }
 
-    public Usuario(Integer id, String username, byte[] password, String fullname, String correo, Integer fotoId, boolean organizador, boolean admin) {
+    public Usuario(Integer id, String username, String password, String fullname, String correo, Integer fotoId, boolean organizador, boolean admin) {
         this.id = id;
         this.username = username;
         this.password = password;
@@ -45,11 +45,11 @@ public class Usuario implements Serializable {
         this.username = username;
     }
 
-    public byte[] getPassword() {
+    public String getPassword() {
         return password;
     }
 
-    public void setPassword(byte[] password) {
+    public void setPassword(String password) {
         this.password = password;
     }
 

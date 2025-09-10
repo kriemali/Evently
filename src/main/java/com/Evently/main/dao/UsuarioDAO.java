@@ -21,7 +21,7 @@ public class UsuarioDAO {
              PreparedStatement stmt = conn.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)) {
 
             stmt.setString(1, usuario.getUsername());
-            stmt.setBytes(2, usuario.getPassword());
+            stmt.setString(2, usuario.getPassword());
             stmt.setString(3, usuario.getFullname());
             stmt.setString(4, usuario.getCorreo());
             
@@ -51,33 +51,6 @@ public class UsuarioDAO {
         return (idcreado);
     }
 
-    public static boolean login (String username, byte[] password){
-        boolean loginExitoso = false;
-        String sql = "SELECT password FROM USUARIO WHERE username = ?";
-        
-        try (Connection conn = Connect.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            
-            stmt.setString(1, username);
-            
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    // Obtener la contraseña almacenada en la base de datos
-                    byte[] passwordDB = rs.getBytes("password");
-                    
-                    // Comparar las contraseñas (ambas están encriptadas)
-                    if (password != null && passwordDB != null) {
-                        // Usar Arrays.equals para comparar arrays de bytes
-                        loginExitoso = java.util.Arrays.equals(password, passwordDB);
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("Error UsuarioDAO.login: " + e);
-        }
-        
-        return loginExitoso;
-    }
 
     public static boolean usernameExists(String username) {
         boolean exists = false;
@@ -135,7 +108,7 @@ public class UsuarioDAO {
                     usuario = new Usuario(
                             rs.getInt("id"),
                             rs.getString("username"),
-                            rs.getBytes("password"),
+                            rs.getString("password"),
                             rs.getString("fullname"),
                             rs.getString("correo"),
                             rs.getInt("foto_id"),
@@ -240,7 +213,7 @@ public class UsuarioDAO {
                     usuario = new Usuario(
                             rs.getInt("id"),
                             rs.getString("username"),
-                            rs.getBytes("password"),
+                            rs.getString("password"),
                             rs.getString("fullname"),
                             rs.getString("correo"),
                             rs.getInt("foto_id"),
@@ -584,7 +557,7 @@ public class UsuarioDAO {
                     usuario = new Usuario();
                     usuario.setId(rs.getInt("id"));
                     usuario.setUsername(rs.getString("username"));
-                    usuario.setPassword(rs.getBytes("password"));
+                    usuario.setPassword(rs.getString("password"));
                     usuario.setFullname(rs.getString("fullname"));
                     usuario.setCorreo(rs.getString("correo"));
                     usuario.setFotoId(rs.getInt("foto_id"));
