@@ -31,7 +31,8 @@ public class RegisterCtrl {
             @RequestParam("email") String email,
             @RequestParam(value = "profileImage", required = false) MultipartFile profileImage,
             Model model) {
-        
+
+        Integer Fotopordecto = 28; //Modificar dependiendo de la base de datos.
         try {
             // Crear objeto Usuario con los datos del formulario
             Usuario usuario = new Usuario();
@@ -41,7 +42,7 @@ public class RegisterCtrl {
             usuario.setPassword(hashedPassword);
             usuario.setFullname(fullname);
             usuario.setCorreo(email);
-            usuario.setFotoId(null);
+            usuario.setFotoId(Fotopordecto);
             
             // Procesar la imagen de perfil si se proporciona
             if (profileImage != null && !profileImage.isEmpty()) {
@@ -52,10 +53,10 @@ public class RegisterCtrl {
                     if (fotoId > 0) {
                         usuario.setFotoId(fotoId);
                     } else {
-                        usuario.setFotoId(null);
+                        usuario.setFotoId(Fotopordecto);
                     }
                 } catch (Exception e) {
-                    usuario.setFotoId(null);
+                    System.out.println("Error RegisterCtrl:" + e);
                 }
             }
             

@@ -576,13 +576,18 @@
                     });
 
                     // Si hay foto de perfil, construir la URL
-                    if (this.user.fotoPerfilId && this.user.fotoPerfilId !== 'null') {
+                    console.log('fotoPerfilId:', this.user.fotoPerfilId, 'tipo:', typeof this.user.fotoPerfilId);
+                    if (this.user.fotoPerfilId && this.user.fotoPerfilId !== 'null' && this.user.fotoPerfilId !== '') {
                         this.profileImage = `/imagen/${this.user.fotoPerfilId}`;
+                        console.log('Profile image URL:', this.profileImage);
+                    } else {
+                        console.log('No se estableció profileImage, usando placeholder');
                     }
 
 
                 },
                 handleImageError() {
+                    console.log('Error al cargar imagen de perfil:', this.profileImage);
                     this.profileImage = null;
                 },
                 handleImageLoad() {

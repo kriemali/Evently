@@ -38,7 +38,6 @@ public class ImagenDAO {
             // La imagen ya existe, devolver su ID
             return idExistente;
         }
-        
         // Si no existe, insertar nueva imagen
         int idcreado = 0;
         String sql = "INSERT INTO IMAGEN(contenido) VALUES (?)";

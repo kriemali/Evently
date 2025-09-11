@@ -37,6 +37,10 @@
                 <i class="fas fa-user"></i>
                 <span>Perfil</span>
             </a>
+            <a th:if="${usuarioActual != null and usuarioActual.admin}" href="/admin" class="nav-item admin">
+                <i class="fas fa-cog"></i>
+                <span>Administración</span>
+            </a>
             <a href="/logout" class="nav-item logout">
                 <i class="fas fa-sign-out-alt"></i>
                 <span>Cerrar Sesión</span>
@@ -113,6 +117,7 @@
                         class="form-input"
                         required
                     >
+                    <input type="hidden" id="fecha-utc" name="fecha-utc">
                 </div>
 
                 <div class="form-group">
@@ -554,24 +559,35 @@
                 
                 convertirFechaAUTC() {
                     const fechaInput = document.getElementById('fecha');
+                    const fechaUTCInput = document.getElementById('fecha-utc');
+                    
                     if (fechaInput.value) {
                         // Crear un objeto Date con la fecha seleccionada en zona horaria local
                         const fechaLocal = new Date(fechaInput.value + ':00');
                         
-                        // Convertir a UTC: SUMAR el offset (getTimezoneOffset() retorna -120 para UTC+2, entonces sumamos para ir a UTC)
-                        const fechaUTC = new Date(fechaLocal.getTime() + (fechaLocal.getTimezoneOffset() * 60000));
+                        // Obtener la zona horaria del usuario
+                        const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
                         
-                        const year = fechaUTC.getFullYear();
-                        const month = String(fechaUTC.getMonth() + 1).padStart(2, '0');
-                        const day = String(fechaUTC.getDate()).padStart(2, '0');
-                        const hours = String(fechaUTC.getHours()).padStart(2, '0');
-                        const minutes = String(fechaUTC.getMinutes()).padStart(2, '0');
+                        // Crear OffsetDateTime con la zona horaria del usuario
+                        const offsetMinutes = fechaLocal.getTimezoneOffset();
+                        const offsetHours = Math.abs(offsetMinutes) / 60;
+                        const offsetSign = offsetMinutes <= 0 ? '+' : '-';
+                        const offsetString = `${offsetSign}${String(offsetHours).padStart(2, '0')}:00`;
                         
-                        const fechaUTCString = `${year}-${month}-${day}T${hours}:${minutes}`;
-                        fechaInput.value = fechaUTCString;
+                        // Formatear la fecha con offset para enviar al backend
+                        const year = fechaLocal.getFullYear();
+                        const month = String(fechaLocal.getMonth() + 1).padStart(2, '0');
+                        const day = String(fechaLocal.getDate()).padStart(2, '0');
+                        const hours = String(fechaLocal.getHours()).padStart(2, '0');
+                        const minutes = String(fechaLocal.getMinutes()).padStart(2, '0');
                         
-                        console.log('Fecha local del usuario (antes de convertir):', fechaInput.value);
-                        console.log('Fecha convertida a UTC (después de convertir):', fechaUTCString);
+                        const fechaConOffset = `${year}-${month}-${day}T${hours}:${minutes}${offsetString}`;
+                        fechaUTCInput.value = fechaConOffset;
+                        
+                        console.log('Fecha local del usuario:', fechaInput.value);
+                        console.log('Zona horaria del usuario:', userTimezone);
+                        console.log('Offset calculado:', offsetString);
+                        console.log('Fecha con offset para backend:', fechaConOffset);
                     }
                 },
                 

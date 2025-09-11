@@ -12,11 +12,28 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 public class EventoDAO {
+    
+    // Méthodo auxiliar para convertir Timestamp a OffsetDateTime (preservando zona horaria)
+    private static OffsetDateTime timestampToOffsetDateTime(Timestamp timestamp) {
+        if (timestamp == null) return null;
+        // El Timestamp almacenado en la BD incluye la zona horaria original
+        return timestamp.toInstant().atOffset(ZoneOffset.UTC);
+    }
+    
+    // Méthodo auxiliar para convertir OffsetDateTime a Timestamp (preservando zona horaria)
+    private static Timestamp offsetDateTimeToTimestamp(OffsetDateTime offsetDateTime) {
+        if (offsetDateTime == null) return null;
+        // Almacenar la fecha con su zona horaria original
+        return Timestamp.from(offsetDateTime.toInstant());
+    }
+    
     public static int insert(Evento evento) {
         int idcreado = 0;
         String sql = "INSERT INTO EVENTO(nombre, organizador, fecha, descripcion, precio, visualizaciones) VALUES (?, ?, ?, ?, ?, ?)";
@@ -25,7 +42,7 @@ public class EventoDAO {
 
             stmt.setString(1, evento.getNombre());
             stmt.setInt(2, evento.getOrganizador());
-            stmt.setTimestamp(3, Timestamp.valueOf(evento.getFecha()));
+            stmt.setTimestamp(3, offsetDateTimeToTimestamp(evento.getFecha()));
             stmt.setString(4, evento.getDescripcion());
             stmt.setInt(5, evento.getPrecio());
             stmt.setInt(6, evento.getVisualizaciones() != null ? evento.getVisualizaciones() : 0);
@@ -53,11 +70,12 @@ public class EventoDAO {
             stmt.setInt(1, id);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
+                    Timestamp fecha = rs.getTimestamp("fecha");
                     evento = new Evento(
                         rs.getInt("id"),
                         rs.getString("nombre"),
                         rs.getInt("organizador"),
-                        rs.getTimestamp("fecha").toLocalDateTime(),
+                        timestampToOffsetDateTime(rs.getTimestamp("fecha")),
                         rs.getString("descripcion"),
                         rs.getInt("precio"),
                         rs.getInt("visualizaciones")
@@ -545,7 +563,7 @@ public class EventoDAO {
                     evento.setId(rs.getInt("id"));
                     evento.setNombre(rs.getString("nombre"));
                     evento.setOrganizador(rs.getInt("organizador"));
-                    evento.setFecha(rs.getTimestamp("fecha").toLocalDateTime());
+                    evento.setFecha(timestampToOffsetDateTime(rs.getTimestamp("fecha")));
                     evento.setDescripcion(rs.getString("descripcion"));
                     evento.setPrecio(rs.getInt("precio"));
                     evento.setVisualizaciones(rs.getInt("visualizaciones"));
