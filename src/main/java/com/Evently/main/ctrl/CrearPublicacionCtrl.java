@@ -33,6 +33,7 @@ public class CrearPublicacionCtrl {
             List<Evento> eventosElegibles = EventoSrv.getEventosParaPublicar(usuarioActual.getId());
             
             model.addAttribute("usuario", usuarioActual);
+            model.addAttribute("usuarioActual", usuarioActual);
             model.addAttribute("eventosElegibles", eventosElegibles);
             
             return "crearpublicacion";

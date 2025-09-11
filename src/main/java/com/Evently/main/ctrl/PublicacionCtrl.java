@@ -65,6 +65,7 @@ public class PublicacionCtrl {
             Map<Integer, Usuario> autoresComentarios = new HashMap<>();
             Map<Integer, Boolean> comentariosLikeados = new HashMap<>();
             Map<Integer, Integer> likesComentarios = new HashMap<>();
+            Map<Integer, Boolean> comentariosPuedenEditar = new HashMap<>();
             
             for (Comentario comentario : comentarios) {
                 // Obtener autor del comentario
@@ -78,6 +79,10 @@ public class PublicacionCtrl {
                 // Contar likes del comentario
                 int likesComentario = ComentarioSrv.getLikesByComentario(comentario.getId()).size();
                 likesComentarios.put(comentario.getId(), likesComentario);
+                
+                // Verificar si el usuario puede editar este comentario (autor del comentario o admin)
+                boolean puedeEditarComentario = comentario.getAutor().equals(usuarioActual.getId()) || usuarioActual.isAdmin();
+                comentariosPuedenEditar.put(comentario.getId(), puedeEditarComentario);
             }
 
             // Añadir atributos al modelo
@@ -93,6 +98,7 @@ public class PublicacionCtrl {
             model.addAttribute("autoresComentarios", autoresComentarios);
             model.addAttribute("comentariosLikeados", comentariosLikeados);
             model.addAttribute("likesComentarios", likesComentarios);
+            model.addAttribute("comentariosPuedenEditar", comentariosPuedenEditar);
 
             return "publicacion";
         } catch (Exception e) {

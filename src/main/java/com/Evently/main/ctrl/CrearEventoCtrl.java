@@ -13,10 +13,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import jakarta.servlet.http.HttpSession;
-import java.sql.Timestamp;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -35,6 +36,10 @@ public class CrearEventoCtrl {
         if (session.getAttribute("UsuarioActual") == null) {
             return "redirect:/";
         }
+        
+        // Pasar el usuario actual al modelo para el sidebar
+        Usuario usuarioActual = (Usuario) session.getAttribute("UsuarioActual");
+        model.addAttribute("usuarioActual", usuarioActual);
         
         return "crearevento";
     }
@@ -122,7 +127,7 @@ public class CrearEventoCtrl {
     public String crearEvento(
             @RequestParam String nombre,
             @RequestParam String descripcion,
-            @RequestParam LocalDateTime fecha,
+            @RequestParam(value = "fecha-utc") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime fecha,
             @RequestParam int precio,
             @RequestParam("eventImages") MultipartFile[] eventImages,
             @RequestParam(value = "categorias", required = false) String[] categorias,
@@ -150,7 +155,7 @@ public class CrearEventoCtrl {
                 return "crearevento";
             }
             
-            if (fecha.isBefore(LocalDateTime.now())) {
+            if (fecha.isBefore(OffsetDateTime.now())) {
                 model.addAttribute("error", "La fecha del evento no puede ser anterior a la fecha actual");
                 return "crearevento";
             }
@@ -195,8 +200,8 @@ public class CrearEventoCtrl {
             Evento evento = new Evento();
             evento.setNombre(nombre.trim());
             evento.setOrganizador(organizadorId);
-            // La fecha viene en UTC desde el frontend, almacenar directamente
-            evento.setFecha(fecha); // Ya viene en UTC desde el frontend
+            // Almacenar la fecha con su zona horaria original
+            evento.setFecha(fecha);
             evento.setDescripcion(descripcion.trim());
             evento.setPrecio(precio);
             evento.setVisualizaciones(0);

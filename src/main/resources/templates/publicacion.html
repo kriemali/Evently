@@ -525,11 +525,11 @@
         .modal-content {
             background: linear-gradient(135deg, var(--dark-gray) 0%, #2a2a2a 100%);
             border: 2px solid var(--primary-color);
-            margin: 15% auto;
+            margin: 10% auto;
             padding: 30px;
             border-radius: 20px;
             width: 90%;
-            max-width: 500px;
+            max-width: 600px;
             box-shadow: 0 20px 40px rgba(0, 212, 255, 0.3);
         }
 
@@ -584,6 +584,73 @@
             justify-content: space-between;
             align-items: center;
             gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .modal-actions .char-counter {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .modal-actions .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .modal-actions .button-group .btn {
+            min-width: 100px;
+            white-space: nowrap;
+        }
+
+        /* Responsive design para pantallas pequeñas */
+        @media (max-width: 768px) {
+            .modal-content {
+                margin: 5% auto;
+                padding: 20px;
+                max-width: 95%;
+            }
+
+            .modal-actions {
+                flex-direction: column;
+                gap: 15px;
+                align-items: stretch;
+            }
+
+            .modal-actions .char-counter {
+                text-align: center;
+                order: 2;
+            }
+
+            .modal-actions .button-group {
+                order: 1;
+                justify-content: center;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .modal-actions .button-group .btn {
+                width: 100%;
+                min-width: auto;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .modal-content {
+                margin: 2% auto;
+                padding: 15px;
+            }
+
+            .modal-title {
+                font-size: 1.3rem;
+            }
+
+            .modal-actions .button-group .btn {
+                font-size: 0.9rem;
+                padding: 10px 15px;
+            }
         }
 
         .btn-danger {
@@ -798,7 +865,7 @@
             <!-- Event Info -->
             <div class="event-info">
                 <h4>📅 <span th:text="${evento.nombre}">Nombre del Evento</span></h4>
-                <div class="event-date" th:text="${#temporals.format(evento.fecha, 'dd/MM/yyyy HH:mm')}">Fecha del evento</div>
+                <div class="event-date" th:data-utc-date="${#temporals.format(evento.fecha.toLocalDateTime(), 'yyyy-MM-dd''T''HH:mm:ss.SSS''Z''')}" th:text="${#temporals.format(evento.fecha.toLocalDateTime(), 'dd/MM/yyyy HH:mm')}">Fecha del evento</div>
             </div>
 
             <!-- Publication Text -->
@@ -862,7 +929,7 @@
                                 <span>❤️</span>
                                 <span th:text="${likesComentarios[comentario.id]}">0</span>
                             </button>
-                            <div class="comment-edit-actions" th:if="${usuario != null and (comentario.autor == usuario.id or usuario.admin)}">
+                            <div class="comment-edit-actions" th:if="${comentariosPuedenEditar[comentario.id]}">
                                 <button class="comment-edit-btn" th:onclick="'openCommentEditModal(' + ${comentario.id} + ')'" title="Editar comentario">
                                     <i class="fas fa-edit"></i>
                                 </button>
@@ -873,7 +940,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
             </div>
         </div>
     </div>
@@ -887,10 +953,8 @@
             </div>
             <textarea id="editTextarea" class="modal-textarea" maxlength="255"></textarea>
             <div class="modal-actions">
-                <div>
-                    <div class="char-counter" id="editCharCounter">0/255 caracteres</div>
-                </div>
-                <div style="display: flex; gap: 10px;">
+                <div class="char-counter" id="editCharCounter">0/255 caracteres</div>
+                <div class="button-group">
                     <button class="btn btn-danger" onclick="deletePublication()">🗑️ Eliminar</button>
                     <button class="btn btn-secondary" onclick="closeEditModal()">Cancelar</button>
                     <button class="btn btn-primary" onclick="saveEdit()">Guardar</button>
@@ -908,10 +972,8 @@
             </div>
             <textarea id="commentEditTextarea" class="modal-textarea" maxlength="500"></textarea>
             <div class="modal-actions">
-                <div>
-                    <div class="char-counter" id="commentEditCharCounter">0/500 caracteres</div>
-                </div>
-                <div style="display: flex; gap: 10px;">
+                <div class="char-counter" id="commentEditCharCounter">0/500 caracteres</div>
+                <div class="button-group">
                     <button class="btn btn-secondary" onclick="closeCommentEditModal()">Cancelar</button>
                     <button class="btn btn-primary" onclick="saveCommentEdit()">Guardar</button>
                 </div>
@@ -1071,7 +1133,7 @@
                 : comentario.autorNombre.charAt(0).toUpperCase();
 
             // Check if user can edit (assuming new comments are from current user)
-            const canEdit = comentario.autor === window.usuarioActualId || window.usuarioActualAdmin;
+            const canEdit = comentario.autorId === window.usuarioActualId || window.usuarioActualAdmin;
             const editActions = canEdit ? `
                 <div class="comment-edit-actions">
                     <button class="comment-edit-btn" onclick="openCommentEditModal(${comentario.id})" title="Editar comentario">
@@ -1355,6 +1417,12 @@
                 updateCharCounter(commentTextarea, commentCharCounter, 500);
             }
         });
+
+        // Script para manejo de zonas horarias
+        // Se carga desde archivo externo /js/timezone.js
     </script>
+    
+    <!-- Script para manejo de zonas horarias -->
+    <script src="/js/timezone.js"></script>
 </body>
 </html>

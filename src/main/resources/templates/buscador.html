@@ -170,15 +170,15 @@
             <div class="search-results">
                 <!-- Resultados de eventos -->
                 <div th:if="${tipoBusqueda == 'eventos' and resultados != null}" class="events-results">
-                    <div th:each="evento : ${resultados}" class="event-card" th:classappend="${#temporals.createNow().isAfter(evento.fecha)} ? 'evento-realizado' : ''">
+                    <div th:each="evento : ${resultados}" class="event-card" th:classappend="${#temporals.createNow().isAfter(evento.fecha.toLocalDateTime())} ? 'evento-realizado' : ''">
                         <div class="event-header">
                             <h3 th:text="${evento.nombre}" 
                                 class="event-title" 
-                                th:classappend="${#temporals.createNow().isAfter(evento.fecha)} ? 'evento-tachado' : ''">Nombre del Evento</h3>
+                                th:classappend="${#temporals.createNow().isAfter(evento.fecha.toLocalDateTime())} ? 'evento-tachado' : ''">Nombre del Evento</h3>
                             <div class="event-meta">
-                                <span class="event-date" th:text="${#temporals.format(evento.fecha, 'dd/MM/yyyy HH:mm')}">Fecha</span>
+                                <span class="event-date" th:data-utc-date="${#temporals.format(evento.fecha.toLocalDateTime(), 'yyyy-MM-dd''T''HH:mm:ss.SSS''Z''')}" th:text="${#temporals.format(evento.fecha.toLocalDateTime(), 'dd/MM/yyyy HH:mm')}">Fecha</span>
                                 <span class="event-price" th:text="${evento.precio == 0 ? 'Gratis' : evento.precio + '€'}">Precio</span>
-                                <span th:if="${#temporals.createNow().isAfter(evento.fecha)}" class="event-status realizado">Realizado</span>
+                                <span th:if="${#temporals.createNow().isAfter(evento.fecha.toLocalDateTime())}" class="event-status realizado">Realizado</span>
                             </div>
                         </div>
                         
@@ -989,5 +989,8 @@
             }
         }
     </style>
+
+    <!-- Script para manejo de zonas horarias -->
+    <script src="/js/timezone.js"></script>
 </body>
 </html>

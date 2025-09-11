@@ -1,13 +1,13 @@
 package com.Evently.main.bo.Evento;
 
-import java.sql.Timestamp;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 
 public class Evento {
     private Integer id;
     private String nombre;
     private Integer organizador;
-    private LocalDateTime fecha;
+    private OffsetDateTime fecha;
     private String descripcion;
     private Integer precio;
     private Integer visualizaciones;
@@ -15,7 +15,7 @@ public class Evento {
     public Evento() {
     }
 
-    public Evento(Integer id, String nombre, Integer organizador, LocalDateTime fecha, String descripcion, Integer precio, Integer visualizaciones) {
+    public Evento(Integer id, String nombre, Integer organizador, OffsetDateTime fecha, String descripcion, Integer precio, Integer visualizaciones) {
         this.id = id;
         this.nombre = nombre;
         this.organizador = organizador;
@@ -49,11 +49,11 @@ public class Evento {
         this.organizador = organizador;
     }
 
-    public LocalDateTime getFecha() {
+    public OffsetDateTime getFecha() {
         return fecha;
     }
 
-    public void setFecha(LocalDateTime fecha) {
+    public void setFecha(OffsetDateTime fecha) {
         this.fecha = fecha;
     }
 
