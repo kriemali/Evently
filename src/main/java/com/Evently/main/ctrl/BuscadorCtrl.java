@@ -29,7 +29,7 @@ public class BuscadorCtrl {
     @GetMapping("")
     public String mostrarBuscador(@RequestParam(defaultValue = "eventos") String tipo, 
                                  @RequestParam(defaultValue = "") String query,
-                                 @RequestParam(defaultValue = "") String categoria,
+                                 @RequestParam(value = "categoria", defaultValue = "") List<String> categorias,
                                  @RequestParam(defaultValue = "") String fechaDesde,
                                  @RequestParam(defaultValue = "") String fechaHasta,
                                  HttpSession session, Model model) {
@@ -66,8 +66,8 @@ public class BuscadorCtrl {
                 
                 
                 // Si hay filtros aplicados, filtrar los resultados
-                if (resultados != null && (!categoria.isEmpty() || !fechaDesde.isEmpty() || !fechaHasta.isEmpty())) {
-                    resultados = filtrarEventos(resultados, categoria, fechaDesde, fechaHasta);
+                if (resultados != null && (!categorias.isEmpty() || !fechaDesde.isEmpty() || !fechaHasta.isEmpty())) {
+                    resultados = filtrarEventos(resultados, categorias, fechaDesde, fechaHasta);
                 }
             }
             
@@ -78,7 +78,7 @@ public class BuscadorCtrl {
             model.addAttribute("usuarioActual", usuarioActual);
             model.addAttribute("tipoBusqueda", tipo);
             model.addAttribute("query", query);
-            model.addAttribute("categoria", categoria);
+            model.addAttribute("categoriasSeleccionadas", categorias);
             model.addAttribute("fechaDesde", fechaDesde);
             model.addAttribute("fechaHasta", fechaHasta);
             model.addAttribute("categoriasDisponibles", categoriasDisponibles);
@@ -95,7 +95,7 @@ public class BuscadorCtrl {
     /**
      * Filtra la lista de eventos según los criterios especificados
      */
-    private List<Evento> filtrarEventos(List<?> eventos, String categoria, String fechaDesde, String fechaHasta) {
+    private List<Evento> filtrarEventos(List<?> eventos, List<String> categorias, String fechaDesde, String fechaHasta) {
         List<Evento> eventosFiltrados = new ArrayList<>();
         
         for (Object obj : eventos) {
@@ -104,17 +104,17 @@ public class BuscadorCtrl {
                 
                 boolean cumpleFiltros = true;
                 
-                // Filtro por categoría
-                if (!categoria.isEmpty()) {
+                // Filtro por categorías (el evento debe tener AL MENOS UNA de las categorías seleccionadas)
+                if (!categorias.isEmpty()) {
                     List<Categoria> categoriasEvento = CategoriaSrv.getbyEvento(evento.getId());
-                    boolean tieneCategoria = false;
+                    boolean tieneAlgunaCategoria = false;
                     for (Categoria cat : categoriasEvento) {
-                        if (cat.getNombre().equalsIgnoreCase(categoria)) {
-                            tieneCategoria = true;
+                        if (categorias.contains(cat.getNombre())) {
+                            tieneAlgunaCategoria = true;
                             break;
                         }
                     }
-                    if (!tieneCategoria) {
+                    if (!tieneAlgunaCategoria) {
                         cumpleFiltros = false;
                     }
                 }

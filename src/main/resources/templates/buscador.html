@@ -102,16 +102,21 @@
                 </div>
                 
                 <div class="filters-grid">
-                    <!-- Filtro por categoría -->
+                    <!-- Filtro por categorías -->
                     <div class="filter-group">
-                        <label for="filtroCategoria" class="filter-label">Categoría</label>
-                        <select id="filtroCategoria" class="filter-select">
-                            <option value="">Todas las categorías</option>
-                            <option th:each="cat : ${categoriasDisponibles}" 
-                                    th:value="${cat.nombre}"
-                                    th:text="${cat.nombre}"
-                                    th:selected="${categoria == cat.nombre}">Categoría</option>
-                        </select>
+                        <label class="filter-label">Categorías</label>
+                        <div class="categories-checkbox-container">
+                            <div th:each="cat : ${categoriasDisponibles}" class="category-checkbox-item">
+                                <input type="checkbox" 
+                                       th:id="'categoria_' + ${cat.id}"
+                                       th:value="${cat.nombre}"
+                                       th:checked="${categoriasSeleccionadas != null and categoriasSeleccionadas.contains(cat.nombre)}"
+                                       class="category-checkbox">
+                                <label th:for="'categoria_' + ${cat.id}" 
+                                       th:text="${cat.nombre}"
+                                       class="category-checkbox-label">Categoría</label>
+                            </div>
+                        </div>
                     </div>
                     
                     <!-- Filtro por fecha desde -->
@@ -144,11 +149,11 @@
                 </div>
                 
                 <!-- Mostrar filtros activos -->
-                <div th:if="${!categoria.isEmpty() or !fechaDesde.isEmpty() or !fechaHasta.isEmpty()}" class="active-filters">
+                <div th:if="${(categoriasSeleccionadas != null and !categoriasSeleccionadas.isEmpty()) or !fechaDesde.isEmpty() or !fechaHasta.isEmpty()}" class="active-filters">
                     <span class="active-filters-label">Filtros activos:</span>
-                    <span th:if="${!categoria.isEmpty()}" class="active-filter">
+                    <span th:each="categoria : ${categoriasSeleccionadas}" class="active-filter">
                         Categoría: <strong th:text="${categoria}">Categoría</strong>
-                        <button class="remove-filter" onclick="removerFiltro('categoria')">✕</button>
+                        <button class="remove-filter" th:data-categoria="${categoria}" onclick="removerCategoria(this.dataset.categoria)">✕</button>
                     </span>
                     <span th:if="${!fechaDesde.isEmpty()}" class="active-filter">
                         Desde: <strong th:text="${fechaDesde}">Fecha</strong>
@@ -249,12 +254,14 @@
         function cambiarTipoBusqueda(tipo) {
             const urlParams = new URLSearchParams(window.location.search);
             const query = urlParams.get('query') || '';
-            const categoria = urlParams.get('categoria') || '';
+            const categorias = urlParams.getAll('categoria') || [];
             const fechaDesde = urlParams.get('fechaDesde') || '';
             const fechaHasta = urlParams.get('fechaHasta') || '';
             
             let url = `/buscador?tipo=${tipo}&query=${encodeURIComponent(query)}`;
-            if (categoria) url += `&categoria=${encodeURIComponent(categoria)}`;
+            categorias.forEach(categoria => {
+                url += `&categoria=${encodeURIComponent(categoria)}`;
+            });
             if (fechaDesde) url += `&fechaDesde=${encodeURIComponent(fechaDesde)}`;
             if (fechaHasta) url += `&fechaHasta=${encodeURIComponent(fechaHasta)}`;
             
@@ -295,16 +302,26 @@
         // Aplicar filtros
         function aplicarFiltros() {
             const query = document.getElementById('searchInput').value;
-            const categoria = document.getElementById('filtroCategoria') ? document.getElementById('filtroCategoria').value : '';
+            const categorias = obtenerCategoriasSeleccionadas();
             const fechaDesde = document.getElementById('filtroFechaDesde') ? document.getElementById('filtroFechaDesde').value : '';
             const fechaHasta = document.getElementById('filtroFechaHasta') ? document.getElementById('filtroFechaHasta').value : '';
             
             let url = `/buscador?tipo=${tipoBusquedaActual}&query=${encodeURIComponent(query)}`;
-            if (categoria) url += `&categoria=${encodeURIComponent(categoria)}`;
+            if (categorias.length > 0) {
+                categorias.forEach(categoria => {
+                    url += `&categoria=${encodeURIComponent(categoria)}`;
+                });
+            }
             if (fechaDesde) url += `&fechaDesde=${encodeURIComponent(fechaDesde)}`;
             if (fechaHasta) url += `&fechaHasta=${encodeURIComponent(fechaHasta)}`;
             
             window.location.href = url;
+        }
+        
+        // Obtener categorías seleccionadas
+        function obtenerCategoriasSeleccionadas() {
+            const checkboxes = document.querySelectorAll('.category-checkbox:checked');
+            return Array.from(checkboxes).map(checkbox => checkbox.value);
         }
         
         // Limpiar filtros
@@ -317,14 +334,11 @@
         function removerFiltro(tipoFiltro) {
             const query = document.getElementById('searchInput').value;
             const urlParams = new URLSearchParams(window.location.search);
-            let categoria = urlParams.get('categoria') || '';
+            let categorias = urlParams.getAll('categoria') || [];
             let fechaDesde = urlParams.get('fechaDesde') || '';
             let fechaHasta = urlParams.get('fechaHasta') || '';
             
             switch(tipoFiltro) {
-                case 'categoria':
-                    categoria = '';
-                    break;
                 case 'fechaDesde':
                     fechaDesde = '';
                     break;
@@ -334,7 +348,30 @@
             }
             
             let url = `/buscador?tipo=${tipoBusquedaActual}&query=${encodeURIComponent(query)}`;
-            if (categoria) url += `&categoria=${encodeURIComponent(categoria)}`;
+            categorias.forEach(categoria => {
+                url += `&categoria=${encodeURIComponent(categoria)}`;
+            });
+            if (fechaDesde) url += `&fechaDesde=${encodeURIComponent(fechaDesde)}`;
+            if (fechaHasta) url += `&fechaHasta=${encodeURIComponent(fechaHasta)}`;
+            
+            window.location.href = url;
+        }
+        
+        // Remover categoría específica
+        function removerCategoria(categoriaARemover) {
+            const query = document.getElementById('searchInput').value;
+            const urlParams = new URLSearchParams(window.location.search);
+            let categorias = urlParams.getAll('categoria') || [];
+            let fechaDesde = urlParams.get('fechaDesde') || '';
+            let fechaHasta = urlParams.get('fechaHasta') || '';
+            
+            // Remover la categoría específica
+            categorias = categorias.filter(cat => cat !== categoriaARemover);
+            
+            let url = `/buscador?tipo=${tipoBusquedaActual}&query=${encodeURIComponent(query)}`;
+            categorias.forEach(categoria => {
+                url += `&categoria=${encodeURIComponent(categoria)}`;
+            });
             if (fechaDesde) url += `&fechaDesde=${encodeURIComponent(fechaDesde)}`;
             if (fechaHasta) url += `&fechaHasta=${encodeURIComponent(fechaHasta)}`;
             
@@ -793,6 +830,47 @@
             outline: none;
             border-color: var(--primary-color);
             box-shadow: 0 0 5px rgba(0, 212, 255, 0.3);
+        }
+        
+        /* Estilos para checkboxes de categorías */
+        .categories-checkbox-container {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid var(--medium-gray);
+            border-radius: 5px;
+            padding: 10px;
+            background: var(--black);
+        }
+        
+        .category-checkbox-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            padding: 5px;
+            border-radius: 3px;
+            transition: background-color 0.2s ease;
+        }
+        
+        .category-checkbox-item:hover {
+            background: rgba(0, 212, 255, 0.1);
+        }
+        
+        .category-checkbox {
+            margin-right: 8px;
+            transform: scale(1.2);
+            accent-color: var(--primary-color);
+        }
+        
+        .category-checkbox-label {
+            color: var(--white);
+            font-size: 0.9rem;
+            cursor: pointer;
+            user-select: none;
+            flex: 1;
+        }
+        
+        .category-checkbox-label:hover {
+            color: var(--primary-color);
         }
         
         .filters-actions {
